@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turniej PvP Technischools — BetterGame.pl</title>
+  <meta name="description" content="Zapisy na turniej PvP 1v1 Technischools na serwerze BetterGame.pl. Pojedynki w systemie pucharowym.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="theme-color" content="#110920">
+  <meta property="og:title" content="Turniej PvP Technischools — zapisy">
+  <meta property="og:description" content="Pojedynki 1 na 1 w systemie pucharowym. Zapisz się i zawalcz o zwycięstwo na BetterGame.pl.">
+  <meta property="og:image" content="https://bettergame.pl/img/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=bf6">
+  <link rel="stylesheet" href="css/strona-glowna.css">
+  <link rel="stylesheet" href="css/technischools.css?v=1">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="img/logo-nav.webp" alt="" width="49" height="46">
+        <span>Better<b>Game</b></span>
+      </a>
+      <button class="burger" aria-label="Menu" aria-expanded="false">
+        <svg width="20" height="14" viewBox="0 0 20 14" fill="currentColor"><rect width="20" height="2"/><rect y="6" width="14" height="2"/><rect y="12" width="20" height="2"/></svg>
+      </button>
+      <ul class="nav-links">
+        <li><a href="index.html">Start</a></li>
+        <li><a href="earth.html">Earth SMP</a></li>
+        <li><a href="technischools.html" aria-current="page">Turniej</a></li>
+        <li><a href="sklep.html">Sklep</a></li>
+        <li><a href="regulamin.html">Regulamin</a></li>
+        <li><a href="https://discord.gg/CQPRgtxKVa" target="_blank" rel="noopener">Discord</a></li>
+      </ul>
+      <a class="cart-btn" href="sklep.html#koszyk">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
+        <span class="cart-label">Koszyk</span>
+        <span class="cart-count" data-empty="true">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="t-hero">
+      <div class="wrap">
+        <p class="kicker">BetterGame × Technischools</p>
+        <h1 class="td" data-t-nazwa>Turniej PvP<br><span class="td-pink">Technischools.</span></h1>
+        <p class="lead" data-t-opis>Pojedynki 1 na 1 w systemie pucharowym. Przegrywasz walkę — odpadasz. Ostatni na placu boju wygrywa.</p>
+        <div class="t-fakty">
+          <div><span>📅 Termin</span><b data-t-termin>—</b></div>
+          <div><span>⚔️ Tryb</span><b data-t-tryb>—</b></div>
+          <div><span>👥 Zapisani</span><b class="mono" data-t-ile>—</b></div>
+        </div>
+        <div class="t-cta">
+          <a class="btn btn-pink" href="#zapisy">Zapisz się</a>
+          <a class="btn btn-ghost" href="#lista">Kto gra?</a>
+        </div>
+        <p class="t-trwa" data-t-trwa hidden>🔥 Turniej właśnie trwa — zapisy są wstrzymane.</p>
+      </div>
+    </section>
+
+    <section id="zapisy">
+      <div class="wrap t-grid">
+        <div class="t-karta">
+          <p class="kicker">Formularz</p>
+          <h2>Zapisz się</h2>
+          <p class="t-pod">Po zapisie twój nick pojawi się na liście, a na serwerze dostaniesz potwierdzenie.</p>
+
+          <form data-t-form novalidate>
+            <label for="t-nick">Nick w Minecraft</label>
+            <div class="t-nick">
+              <div class="t-glowa" data-t-glowa></div>
+              <input type="text" id="t-nick" name="nick" maxlength="16" autocomplete="off" spellcheck="false" placeholder="np. Steve123" required>
+            </div>
+
+            <label for="t-imie">Imię <small>— widzi je tylko organizator</small></label>
+            <input type="text" id="t-imie" name="imie" maxlength="40" autocomplete="given-name" placeholder="np. Kuba" required>
+
+            <label for="t-klasa">Klasa <small>— opcjonalnie</small></label>
+            <input type="text" id="t-klasa" name="klasa" maxlength="30" placeholder="np. 2TP">
+
+            <div class="t-pulapka" aria-hidden="true">
+              <label for="t-strona">Nie wypełniaj</label>
+              <input type="text" id="t-strona" name="strona" tabindex="-1" autocomplete="off">
+            </div>
+
+            <label class="t-zgoda"><input type="checkbox" data-t-zgoda> Znam i akceptuję regulamin turnieju.</label>
+
+            <button class="btn btn-pink t-wyslij" type="submit" data-t-wyslij>Zapisuję się ⚔️</button>
+            <p class="t-komunikat" data-t-komunikat role="status" hidden></p>
+          </form>
+
+          <div class="t-zamkniete" data-t-zamkniete hidden>
+            <span>🔒</span>
+            <p data-t-zamkniete-tekst>Zapisy są zamknięte.</p>
+          </div>
+        </div>
+
+        <div class="t-karta">
+          <p class="kicker">Zasady</p>
+          <h2>Regulamin</h2>
+          <ol class="t-regulamin" data-t-regulamin>
+            <li>Grasz na swoim koncie — nick z formularza musi zgadzać się z nickiem w grze.</li>
+            <li>Zakaz cheatów, makr i modów dających przewagę. Działa anty-cheat.</li>
+            <li>Bądź na serwerze o czasie — nieobecni w chwili startu nie grają.</li>
+            <li>Decyzje organizatorów są ostateczne.</li>
+          </ol>
+          <div class="t-jak">
+            <h3>W dniu turnieju</h3>
+            <p><b>Java:</b> <button class="inline-ip mono" data-kopiuj-ip>bettergame.pl</button> · w lobby wybierz <b>Technischools</b>. Zapisać możesz się też w grze: <code>/turniej zapisz &lt;imię&gt;</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lista" class="t-lista">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Na żywo</p>
+            <h2>Zapisani gracze</h2>
+          </div>
+          <p><span class="t-kropka on"></span> — gracz jest teraz na serwerze. Lista odświeża się co 15 s.</p>
+        </div>
+        <div class="t-pasek"><div data-t-pasek></div></div>
+        <p class="t-licznik mono" data-t-licznik></p>
+        <ol class="t-gracze" data-t-gracze><li class="t-pusto">Wczytuję listę…</li></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-bottom">
+        <span>© <span data-rok>2026</span> BetterGame.pl</span>
+        <span>Serwer nie jest powiązany z Mojang AB ani Microsoft. Minecraft jest znakiem towarowym Mojang AB.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/wspolne.js?v=bf7"></script>
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const NICK = /^[A-Za-z0-9_]{3,16}$/;
+      const glowa = (nick, px) => `https://mc-heads.net/avatar/${encodeURIComponent(nick)}/${px}`;
+      const form = $("[data-t-form]");
+
+      function komunikat(ok, tekst) {
+        const k = $("[data-t-komunikat]");
+        k.hidden = false;
+        k.className = "t-komunikat " + (ok ? "ok" : "blad");
+        k.textContent = tekst;
+      }
+
+      function rysuj(s) {
+        const ile = s.gracze.length;
+        $("[data-t-termin]").textContent = s.termin || "wkrótce";
+        $("[data-t-tryb]").textContent = s.tryb || "—";
+        $("[data-t-ile]").textContent = s.limit > 0 ? `${ile} / ${s.limit}` : String(ile);
+        if (s.opis) $("[data-t-opis]").textContent = s.opis;
+        $("[data-t-trwa]").hidden = !s.trwa;
+
+        if (s.regulamin && s.regulamin.length) {
+          const ol = $("[data-t-regulamin]");
+          ol.replaceChildren(...s.regulamin.map((r) => Object.assign(document.createElement("li"), { textContent: r })));
+        }
+
+        $("[data-t-pasek]").style.width = (s.limit > 0 ? Math.min(100, (ile * 100) / s.limit) : ile ? 100 : 0) + "%";
+        const online = s.gracze.filter((g) => g.online).length;
+        $("[data-t-licznik]").textContent = ile ? `${ile} zapisanych · ${online} teraz na serwerze` : "";
+
+        const lista = $("[data-t-gracze]");
+        if (!ile) {
+          lista.innerHTML = '<li class="t-pusto">Jeszcze nikt — bądź pierwszy!</li>';
+        } else {
+          lista.replaceChildren(...s.gracze.map((g) => {
+            const li = document.createElement("li");
+            const img = Object.assign(document.createElement("img"), { src: glowa(g.nick, 40), alt: "", loading: "lazy", width: 40, height: 40 });
+            const nick = Object.assign(document.createElement("span"), { className: "t-gracz-nick", textContent: g.nick });
+            const kropka = Object.assign(document.createElement("span"), { className: "t-kropka" + (g.online ? " on" : ""), title: g.online ? "Na serwerze" : "Poza serwerem" });
+            li.append(img, nick, kropka);
+            return li;
+          }));
+        }
+
+        const pelne = s.limit > 0 && ile >= s.limit;
+        const zamkniete = !s.otwarte || s.trwa || pelne;
+        form.hidden = zamkniete;
+        $("[data-t-zamkniete]").hidden = !zamkniete;
+        $("[data-t-zamkniete-tekst]").textContent = s.trwa ? "Turniej trwa — zapisy wstrzymane." : pelne ? "Wszystkie miejsca są już zajęte." : "Zapisy są zamknięte.";
+      }
+
+      async function odswiez() {
+        try {
+          const r = await fetch("/api/turniej/stan", { cache: "no-store" });
+          if (!r.ok) throw new Error();
+          rysuj(await r.json());
+        } catch {
+          $("[data-t-gracze]").innerHTML = '<li class="t-pusto">Serwer turnieju jest teraz wyłączony — lista wróci, gdy wstanie.</li>';
+          form.hidden = true;
+          $("[data-t-zamkniete]").hidden = false;
+          $("[data-t-zamkniete-tekst]").textContent = "Zapisy chwilowo niedostępne — serwer turnieju jest wyłączony.";
+        }
+      }
+
+      let timer;
+      $("#t-nick").addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          $("[data-t-glowa]").style.backgroundImage = NICK.test(v) ? `url("${glowa(v, 64)}")` : "";
+        }, 350);
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nick = $("#t-nick").value.trim();
+        const imie = $("#t-imie").value.trim();
+        if (!NICK.test(nick)) return komunikat(false, "Nick musi mieć 3–16 znaków: litery, cyfry i _.");
+        if (imie.length < 2) return komunikat(false, "Podaj imię.");
+        if (!$("[data-t-zgoda]").checked) return komunikat(false, "Zaakceptuj regulamin turnieju.");
+
+        const dane = new URLSearchParams({ nick, imie, klasa: $("#t-klasa").value.trim(), strona: $("#t-strona").value, regulamin: "tak" });
+        const przycisk = $("[data-t-wyslij]");
+        przycisk.disabled = true;
+        try {
+          const r = await fetch("/api/turniej/zapisz", { method: "POST", body: dane });
+          const o = await r.json();
+          komunikat(o.ok, o.wiadomosc);
+          if (o.ok) {
+            form.reset();
+            $("[data-t-glowa]").style.backgroundImage = "";
+            odswiez();
+          }
+        } catch {
+          komunikat(false, "Nie udało się połączyć z serwerem. Spróbuj za chwilę.");
+        } finally {
+          przycisk.disabled = false;
+        }
+      });
+
+      odswiez();
+      setInterval(odswiez, 15000);
+    })();
+  </script>
+</body>
+</html>
