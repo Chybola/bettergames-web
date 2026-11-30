@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Turniej PvP Technischools — BetterGame.pl</title>
-  <meta name="description" content="Zapisy na turniej PvP 1v1 Technischools na serwerze BetterGame.pl. Pojedynki w systemie pucharowym.">
+  <meta name="description" content="Zapisy na turniej PvP 1v1 Technischools na serwerze BetterGame.pl. Grupy, w których każdy walczy z każdym.">
   <link rel="icon" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta name="theme-color" content="#110920">
   <!-- Strona ukryta do czasu turnieju szkolnego: brak w menu i w wyszukiwarkach. Po turnieju: dodać link w menu i usunąć noindex. -->
   <meta name="robots" content="noindex">
   <meta property="og:title" content="Turniej PvP Technischools — zapisy">
-  <meta property="og:description" content="Pojedynki 1 na 1 w systemie pucharowym. Zapisz się i zawalcz o zwycięstwo na BetterGame.pl.">
+  <meta property="og:description" content="Pojedynki 1 na 1 w grupach – każdy z każdym. Zapisz się i zawalcz o zwycięstwo na BetterGame.pl.">
   <meta property="og:image" content="https://bettergame.pl/img/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
-  <link rel="stylesheet" href="css/technischools.css?v=1">
+  <link rel="stylesheet" href="css/technischools.css?v=3">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
       <div class="wrap">
         <p class="kicker">BetterGame × Technischools</p>
         <h1 class="td" data-t-nazwa>Turniej PvP<br><span class="td-pink">Technischools.</span></h1>
-        <p class="lead" data-t-opis>Pojedynki 1 na 1 w systemie pucharowym. Przegrywasz walkę — odpadasz. Ostatni na placu boju wygrywa.</p>
+        <p class="lead" data-t-opis>Pojedynki 1 na 1 w grupach — w swojej grupie walczysz z każdym, a miejsce w grupie decyduje o kolejnej grupie. Zwycięzca grupy 1 w ostatniej rundzie wygrywa turniej.</p>
         <div class="t-fakty">
           <div><span>📅 Termin</span><b data-t-termin>—</b></div>
           <div><span>⚔️ Tryb</span><b data-t-tryb>—</b></div>
@@ -62,6 +62,20 @@
           <a class="btn btn-ghost" href="#lista">Kto gra?</a>
         </div>
         <p class="t-trwa" data-t-trwa hidden>🔥 Turniej właśnie trwa — zapisy są wstrzymane.</p>
+      </div>
+    </section>
+
+    <section id="na-zywo" class="t-zywo" data-t-zywo hidden>
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Turniej na żywo</p>
+            <h2 data-t-runda>Runda 1</h2>
+          </div>
+          <p data-t-runda-opis>W grupie każdy walczy z każdym. Miejsce w grupie = numer grupy w kolejnej rundzie.</p>
+        </div>
+        <div class="t-podium" data-t-podium hidden></div>
+        <div class="t-grupy" data-t-grupy></div>
       </div>
     </section>
 
@@ -190,11 +204,70 @@
           }));
         }
 
+        rysujGrupy(s.grupy);
+
         const pelne = s.limit > 0 && ile >= s.limit;
         const zamkniete = !s.otwarte || s.trwa || pelne;
         form.hidden = zamkniete;
         $("[data-t-zamkniete]").hidden = !zamkniete;
         $("[data-t-zamkniete-tekst]").textContent = s.trwa ? "Turniej trwa — zapisy wstrzymane." : pelne ? "Wszystkie miejsca są już zajęte." : "Zapisy są zamknięte.";
+      }
+
+      const el = (tag, klasa, tekst) => {
+        const e = document.createElement(tag);
+        if (klasa) e.className = klasa;
+        if (tekst != null) e.textContent = tekst;
+        return e;
+      };
+
+      function rysujGrupy(t) {
+        const sekcja = $("[data-t-zywo]");
+        if (!t) { sekcja.hidden = true; return; }
+        sekcja.hidden = false;
+
+        const koniec = t.etap === "koniec";
+        $("[data-t-runda]").textContent = koniec ? "Wyniki turnieju" : `Runda ${t.runda} z ${t.rundy}`;
+        $("[data-t-runda-opis]").textContent =
+          koniec ? "Turniej zakończony. Poniżej ostatnia runda – zwycięzca grupy 1 wygrywa cały turniej."
+          : t.etap === "przerwa" ? `Przerwa – kolejna runda za ${t.przerwaSek} s. Miejsce w grupie = numer nowej grupy.`
+          : t.etap === "pauza" ? "Turniej wstrzymany przez organizatora."
+          : "W grupie każdy walczy z każdym. Miejsce w grupie = numer grupy w kolejnej rundzie.";
+
+        const podium = $("[data-t-podium]");
+        podium.hidden = !koniec || !t.wynik.length;
+        if (koniec) {
+          podium.replaceChildren(...t.wynik.slice(0, 3).map((nick, i) => {
+            const d = el("div", "t-podium-" + (i + 1));
+            const img = Object.assign(el("img"), { src: glowa(nick, 64), alt: "", width: 64, height: 64 });
+            d.append(el("span", "t-medal", ["🥇", "🥈", "🥉"][i]), img, el("b", null, nick), el("small", null, `${i + 1}. miejsce`));
+            return d;
+          }));
+        }
+
+        $("[data-t-grupy]").replaceChildren(...t.grupy.map((g) => {
+          const karta = el("article", "t-grupa");
+          karta.append(el("h3", null, `Grupa ${g.nr}`));
+          const tabela = el("ol", "t-tabela");
+          const mecze = g.gracze.length - 1;
+          g.gracze.forEach((p) => {
+            const li = el("li");
+            const img = Object.assign(el("img"), { src: glowa(p.nick, 32), alt: "", width: 24, height: 24, loading: "lazy" });
+            const kropka = el("span", "t-kropka" + (p.online ? " on" : ""));
+            li.append(img, el("span", "t-gracz-nick", p.nick), kropka, el("b", "mono", `${p.wygrane}W`), el("small", "mono", `${p.rozegrane}/${mecze}`));
+            tabela.append(li);
+          });
+          const lista = el("ul", "t-mecze");
+          g.mecze.forEach((m) => {
+            const li = el("li", "t-mecz-" + m.status);
+            const a = el("span", m.zwyciezca === m.a ? "w" : m.zwyciezca ? "l" : "", m.a);
+            const b = el("span", m.zwyciezca === m.b ? "w" : m.zwyciezca ? "l" : "", m.b);
+            const ikona = m.status === "trwa" ? "⚔️" : m.status === "zlecony" ? "⏳" : m.status === "walkower" ? "🏳️" : m.zwyciezca ? "✔" : "·";
+            li.append(el("i", null, ikona), a, el("em", null, "vs"), b);
+            lista.append(li);
+          });
+          karta.append(tabela, lista);
+          return karta;
+        }));
       }
 
       async function odswiez() {
