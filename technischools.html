@@ -164,7 +164,8 @@
     (function () {
       const $ = (s) => document.querySelector(s);
       const NICK = /^[A-Za-z0-9_]{3,16}$/;
-      const glowa = (nick, px) => `https://mc-heads.net/avatar/${encodeURIComponent(nick)}/${px}`;
+      // minotar.net - mc-heads.net zwracal Steve zamiast prawdziwego skina
+      const glowa = (nick, px) => `https://minotar.net/helm/${encodeURIComponent(nick)}/${px}.png`;
       const form = $("[data-t-form]");
 
       function komunikat(ok, tekst) {
