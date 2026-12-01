@@ -203,7 +203,7 @@ const formularz = document.getElementById("formularz");
 const NICK_JAVA = /^[A-Za-z0-9_]{3,16}$/;
 const NICK_BEDROCK = /^\.[A-Za-z0-9_]{1,15}$/;
 
-// podgląd skórki z mc-heads.net, żeby kupujący zauważył literówkę w nicku
+// podgląd skórki z minotar.net (mc-heads.net pokazywał Steve), żeby kupujący zauważył literówkę w nicku
 let czasPodgladu;
 formularz.elements.nick.addEventListener("input", (e) => {
   clearTimeout(czasPodgladu);
@@ -214,7 +214,7 @@ formularz.elements.nick.addEventListener("input", (e) => {
     return;
   }
   czasPodgladu = setTimeout(() => {
-    podglad.querySelector("img").src = `https://mc-heads.net/avatar/${encodeURIComponent(nick)}/40`;
+    podglad.querySelector("img").src = `https://minotar.net/helm/${encodeURIComponent(nick)}/40.png`;
     podglad.querySelector("b").textContent = nick;
     podglad.hidden = false;
   }, 400);
