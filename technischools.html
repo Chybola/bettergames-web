@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
-  <link rel="stylesheet" href="css/technischools.css?v=4">
+  <link rel="stylesheet" href="css/technischools.css?v=5">
 </head>
 <body>
 
@@ -152,9 +152,15 @@
         <div class="t-pasek"><div data-t-pasek></div></div>
         <p class="t-licznik mono" data-t-licznik></p>
         <ol class="t-gracze" data-t-gracze><li class="t-pusto">Wczytuję listę…</li></ol>
+        <p class="t-podpowiedz">Kliknij gracza, żeby zobaczyć jego profil i statystyki.</p>
       </div>
     </section>
   </main>
+
+  <dialog class="t-profil" data-t-profil aria-labelledby="t-profil-nick">
+    <button class="t-profil-zamknij" data-t-profil-zamknij aria-label="Zamknij">✕</button>
+    <div data-t-profil-tresc></div>
+  </dialog>
 
   <footer class="footer">
     <div class="wrap">
@@ -208,6 +214,7 @@
             const nick = Object.assign(document.createElement("span"), { className: "t-gracz-nick", textContent: g.nick });
             const kropka = Object.assign(document.createElement("span"), { className: "t-kropka" + (g.online ? " on" : ""), title: g.online ? "Na serwerze" : "Poza serwerem" });
             li.append(img, nick, kropka);
+            klikProfil(li, g.nick);
             return li;
           }));
         }
@@ -262,6 +269,7 @@
             const img = Object.assign(el("img"), { src: glowa(p.nick, 32), alt: "", width: 24, height: 24, loading: "lazy" });
             const kropka = el("span", "t-kropka" + (p.online ? " on" : ""));
             li.append(img, el("span", "t-gracz-nick", p.nick), kropka, el("b", "mono", `${p.wygrane}W`), el("small", "mono", `${p.rozegrane}/${mecze}`));
+            klikProfil(li, p.nick);
             tabela.append(li);
           });
           const lista = el("ul", "t-mecze");
@@ -340,7 +348,11 @@
                 li.append(el("small", "mono", cel ? `→G${cel.nr}` : "✕"));
               }
               li.addEventListener("mouseenter", () => { wybrany = p.nick; podswietl(); });
-              li.addEventListener("click", () => { wybrany = wybrany === p.nick ? null : p.nick; podswietl(); });
+              // myszka: najechanie podświetla, klik = profil; dotyk: 1. dotknięcie podświetla, 2. otwiera profil
+              li.addEventListener("click", () => {
+                if (matchMedia("(hover: hover)").matches || wybrany === p.nick) return pokazProfil(p.nick);
+                wybrany = p.nick; podswietl();
+              });
               ol.append(li);
             });
             box.append(ol);
@@ -351,6 +363,129 @@
         d.onmouseleave = () => { if (matchMedia("(hover: hover)").matches) { wybrany = null; podswietl(); } };
         podswietl();
       }
+
+      // ---------- profil gracza ----------
+      const okno = $("[data-t-profil]");
+      const liczba = (n) => new Intl.NumberFormat("pl-PL").format(n);
+      const proc = (x, z) => (z ? (100 * x) / z : 0).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + "%";
+
+      function klikProfil(li, nick) {
+        li.classList.add("klik");
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        li.title = "Profil gracza " + nick;
+        li.addEventListener("click", () => pokazProfil(nick));
+        li.addEventListener("keydown", (e) => { if (e.key === "Enter") pokazProfil(nick); });
+      }
+
+      function temu(t) {
+        const s = Math.max(0, (Date.now() - t) / 1000);
+        if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min temu`;
+        if (s < 86400) return `${Math.round(s / 3600)} h temu`;
+        const d = Math.round(s / 86400);
+        return d === 1 ? "wczoraj" : `${d} dni temu`;
+      }
+
+      async function pokazProfil(nick) {
+        const tresc = $("[data-t-profil-tresc]");
+        tresc.replaceChildren(el("p", "t-profil-info", "Wczytuję profil…"));
+        if (!okno.open) okno.showModal();
+        try {
+          const r = await fetch(`/api/turniej/profil?nick=${encodeURIComponent(nick)}`, { cache: "no-store" });
+          const o = await r.json();
+          if (!r.ok) throw new Error(o.wiadomosc || "Nie udało się wczytać profilu.");
+          rysujProfil(o);
+        } catch (e) {
+          const gl = Object.assign(el("img"), { src: glowa(nick, 64), alt: "", width: 64, height: 64 });
+          tresc.replaceChildren(el("div", "t-profil-glowa", null), el("p", "t-profil-info", e.message && !/fetch|JSON/i.test(e.message) ? e.message : "Serwer turnieju jest teraz wyłączony – profil wróci, gdy wstanie."));
+          tresc.firstChild.append(gl, el("h3", null, nick));
+        }
+      }
+
+      function kafel(klasa, etykieta, wartosc, pod) {
+        const d = el("div", "t-kafel " + klasa);
+        d.append(el("small", null, etykieta), el("b", "mono", wartosc));
+        if (pod) d.append(el("span", null, pod));
+        return d;
+      }
+
+      function rysujProfil(o) {
+        const tresc = $("[data-t-profil-tresc]");
+        const gora = el("div", "t-profil-glowa");
+        const img = Object.assign(el("img"), { src: glowa(o.nick, 64), alt: "", width: 64, height: 64 });
+        const naz = el("div");
+        const h = el("h3", null, o.nick);
+        h.id = "t-profil-nick";
+        naz.append(h, el("span", "t-profil-stan", o.online ? "● na serwerze" : "● poza serwerem"));
+        if (o.online) naz.lastChild.classList.add("on");
+        gora.append(img, naz);
+
+        // duży procent zwycięstw + pasek W / R / P
+        const wynik = el("div", "t-profil-wynik");
+        wynik.append(el("b", "mono", proc(o.wygrane, o.gry)), el("small", null, "zwycięstw"));
+        const pasek = el("div", "t-profil-pasek");
+        [["w", o.wygrane], ["r", o.remisy], ["p", o.przegrane]].forEach(([k, v]) => {
+          if (!v) return;
+          const s = el("span", k);
+          s.style.flexGrow = v;
+          s.title = `${v} (${proc(v, o.gry)})`;
+          pasek.append(s);
+        });
+        if (!o.gry) pasek.append(el("span", "pusto"));
+
+        const kafle = el("div", "t-kafle");
+        kafle.append(
+          kafel("gry", "Łącznie gier", liczba(o.gry)),
+          kafel("w", "Wygrane", liczba(o.wygrane), proc(o.wygrane, o.gry)),
+          kafel("r", "Remisy", liczba(o.remisy), proc(o.remisy, o.gry)),
+          kafel("p", "Przegrane", liczba(o.przegrane), proc(o.przegrane, o.gry)));
+
+        const dodatki = el("div", "t-profil-dodatki");
+        dodatki.append(el("span", null, `🔥 Seria: ${o.seria}`), el("span", null, `🏅 Najlepsza seria: ${o.najlepszaSeria}`),
+          el("span", null, `⚖️ W/P: ${o.przegrane ? (o.wygrane / o.przegrane).toLocaleString("pl-PL", { maximumFractionDigits: 2 }) : o.wygrane ? "∞" : "0"}`));
+        if (o.turniej) {
+          const t = o.turniej;
+          dodatki.append(el("span", "turniej", `🏆 Ten turniej: ${t.wygrane}W · ${t.remisy}R · ${t.przegrane}P`));
+        }
+
+        const czesci = [gora, wynik, pasek, kafle, dodatki];
+
+        if (o.tryby.length) {
+          czesci.push(el("h4", null, "Tryby"));
+          const tab = el("table", "t-profil-tryby");
+          const th = el("tr");
+          ["Tryb", "Gry", "W", "R", "P", "%", "ELO"].forEach((x) => th.append(el("th", null, x)));
+          tab.append(th);
+          o.tryby.forEach((t) => {
+            const g = t.wygrane + t.remisy + t.przegrane;
+            const tr = el("tr");
+            tr.append(el("td", null, t.nazwa), el("td", "mono", g), el("td", "mono w", t.wygrane), el("td", "mono r", t.remisy),
+              el("td", "mono p", t.przegrane), el("td", "mono", proc(t.wygrane, g)), el("td", "mono elo", t.elo));
+            tab.append(tr);
+          });
+          const ramka = el("div", "t-profil-tabela");
+          ramka.append(tab);
+          czesci.push(ramka);
+        }
+
+        czesci.push(el("h4", null, "Ostatnie walki"));
+        const hist = el("ul", "t-profil-historia");
+        if (!o.historia.length) hist.append(el("li", "pusto", "Brak walk."));
+        o.historia.forEach((w) => {
+          const li = el("li");
+          const znak = el("b", "znak " + w.wynik.toLowerCase(), w.wynik === "W" ? "W" : w.wynik === "R" ? "R" : "P");
+          const ry = Object.assign(el("img"), { src: glowa(w.rywal, 16), alt: "", width: 16, height: 16, loading: "lazy" });
+          li.append(znak, el("span", null, "vs"), ry, el("strong", null, w.rywal), el("small", null, w.tryb));
+          if (w.elo) li.append(el("small", "mono elo " + (w.elo.startsWith("-") ? "minus" : "plus"), (w.elo.startsWith("-") ? "" : "+") + w.elo + " ELO"));
+          li.append(el("time", null, temu(w.czas)));
+          hist.append(li);
+        });
+        czesci.push(hist);
+        tresc.replaceChildren(...czesci);
+      }
+
+      $("[data-t-profil-zamknij]").addEventListener("click", () => okno.close());
+      okno.addEventListener("click", (e) => { if (e.target === okno) okno.close(); });
 
       let naZywo = false; // w trakcie turnieju odświeżamy co 5 s, poza nim co 15 s
 
