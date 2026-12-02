@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
-  <link rel="stylesheet" href="css/technischools.css?v=3">
+  <link rel="stylesheet" href="css/technischools.css?v=4">
 </head>
 <body>
 
@@ -75,7 +75,13 @@
           <p data-t-runda-opis>W grupie każdy walczy z każdym. Miejsce w grupie = numer grupy w kolejnej rundzie.</p>
         </div>
         <div class="t-podium" data-t-podium hidden></div>
+        <div class="t-teraz" data-t-teraz hidden></div>
         <div class="t-grupy" data-t-grupy></div>
+        <div class="t-drabinka-naglowek" data-t-drabinka-naglowek hidden>
+          <h3>Drabinka</h3>
+          <p>Wszystkie rundy obok siebie. Najedź na nick (na telefonie: dotknij), żeby zobaczyć drogę gracza przez grupy.</p>
+        </div>
+        <div class="t-drabinka" data-t-drabinka hidden></div>
       </div>
     </section>
 
@@ -270,13 +276,91 @@
           karta.append(tabela, lista);
           return karta;
         }));
+
+        rysujTeraz(t);
+        rysujDrabinke(t);
       }
+
+      // Walki trwające teraz - z podpowiedzią, jak je oglądać na serwerze
+      function rysujTeraz(t) {
+        const pasek = $("[data-t-teraz]");
+        const walki = [];
+        if (t.etap === "runda") t.grupy.forEach((g) => g.mecze.forEach((m) => { if (m.status === "trwa") walki.push({ g: g.nr, ...m }); }));
+        pasek.hidden = !walki.length;
+        if (!walki.length) return;
+        pasek.replaceChildren(el("b", "t-teraz-tytul", "🔴 Teraz walczą"), ...walki.map((w) => {
+          const d = el("div", "t-teraz-walka");
+          const ga = Object.assign(el("img"), { src: glowa(w.a, 32), alt: "", width: 24, height: 24 });
+          const gb = Object.assign(el("img"), { src: glowa(w.b, 32), alt: "", width: 24, height: 24 });
+          d.append(el("small", "mono", `G${w.g}`), ga, el("span", null, w.a), el("em", null, "vs"), el("span", null, w.b), gb,
+            el("code", "mono", `/cam ${w.a}`));
+          return d;
+        }));
+      }
+
+      let wybrany = null; // nick podświetlony w drabince
+
+      function podswietl() {
+        const d = $("[data-t-drabinka]");
+        d.classList.toggle("wybor", !!wybrany);
+        d.querySelectorAll("[data-nick]").forEach((e) => e.classList.toggle("on", e.dataset.nick === wybrany));
+      }
+
+      function rysujDrabinke(t) {
+        const d = $("[data-t-drabinka]");
+        const rundy = (t.historia || []).slice();
+        if (!rundy.some((r) => r.runda === t.runda)) rundy.push({ runda: t.runda, grupy: t.grupy, teraz: true });
+        rundy.sort((a, b) => a.runda - b.runda);
+        const pokaz = rundy.length > 0 && (t.rundy > 1 || rundy.length > 1);
+        d.hidden = !pokaz;
+        $("[data-t-drabinka-naglowek]").hidden = !pokaz;
+        if (!pokaz) return;
+        const koniec = t.etap === "koniec";
+
+        d.replaceChildren(...rundy.map((r, ri) => {
+          const kol = el("div", "t-runda");
+          const trwa = r.teraz && !koniec;
+          const ost = koniec && ri === rundy.length - 1;
+          kol.append(el("h4", trwa ? "trwa" : "", `Runda ${r.runda}` + (trwa ? " · trwa" : ost ? " · finał" : "")));
+          const nast = rundy[ri + 1];
+          r.grupy.forEach((g) => {
+            const box = el("div", "t-dgrupa" + (g.nr === 1 ? " pierwsza" : ""));
+            box.append(el("span", "t-dgrupa-nr", `GRUPA ${g.nr}`));
+            const ol = el("ol");
+            const walczy = new Set(g.mecze.filter((m) => m.status === "trwa").flatMap((m) => [m.a, m.b]));
+            g.gracze.forEach((p, i) => {
+              const li = el("li");
+              li.dataset.nick = p.nick;
+              if (walczy.has(p.nick)) li.classList.add("walczy");
+              if (ost && g.nr === 1 && i < 3) li.classList.add("medal" + (i + 1));
+              const img = Object.assign(el("img"), { src: glowa(p.nick, 16), alt: "", width: 16, height: 16, loading: "lazy" });
+              li.append(el("span", "m mono", `${i + 1}.`), img, el("span", "n", p.nick), el("b", "mono", `${p.wygrane}W`));
+              if (nast) {
+                const cel = nast.grupy.find((x) => x.gracze.some((q) => q.nick === p.nick));
+                li.append(el("small", "mono", cel ? `→G${cel.nr}` : "✕"));
+              }
+              li.addEventListener("mouseenter", () => { wybrany = p.nick; podswietl(); });
+              li.addEventListener("click", () => { wybrany = wybrany === p.nick ? null : p.nick; podswietl(); });
+              ol.append(li);
+            });
+            box.append(ol);
+            kol.append(box);
+          });
+          return kol;
+        }));
+        d.onmouseleave = () => { if (matchMedia("(hover: hover)").matches) { wybrany = null; podswietl(); } };
+        podswietl();
+      }
+
+      let naZywo = false; // w trakcie turnieju odświeżamy co 5 s, poza nim co 15 s
 
       async function odswiez() {
         try {
           const r = await fetch("/api/turniej/stan", { cache: "no-store" });
           if (!r.ok) throw new Error();
-          rysuj(await r.json());
+          const s = await r.json();
+          naZywo = !!(s.grupy && (s.grupy.etap === "runda" || s.grupy.etap === "przerwa"));
+          rysuj(s);
         } catch {
           $("[data-t-gracze]").innerHTML = '<li class="t-pusto">Serwer turnieju jest teraz wyłączony — lista wróci, gdy wstanie.</li>';
           form.hidden = true;
@@ -321,8 +405,10 @@
         }
       });
 
-      odswiez();
-      setInterval(odswiez, 15000);
+      (async function petla() {
+        await odswiez();
+        setTimeout(petla, naZywo ? 5000 : 15000);
+      })();
     })();
   </script>
 </body>

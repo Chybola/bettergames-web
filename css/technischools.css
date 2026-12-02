@@ -163,3 +163,56 @@
 .t-podium-1 { order: 2; padding-top: 30px !important; border-color: rgba(244, 192, 74, .6) !important; box-shadow: 0 0 24px rgba(244, 192, 74, .25); }
 .t-podium-2 { order: 1; }
 .t-podium-3 { order: 3; }
+
+/* Teraz walczą */
+.t-teraz {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; padding: 12px 14px;
+  border: 1px solid rgba(255, 77, 109, .45); border-radius: 12px; background: rgba(255, 77, 109, .08);
+}
+.t-teraz-tytul { margin-right: 4px; animation: t-puls 1s ease-in-out infinite alternate; }
+.t-teraz-walka {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 10px; border-radius: 14px; max-width: 100%;
+  background: rgba(59, 15, 92, .45); font-weight: 700; font-size: 14px;
+}
+.t-teraz-walka img { border-radius: 4px; image-rendering: pixelated; }
+.t-teraz-walka small { color: var(--dim); font-size: 11px; }
+.t-teraz-walka em { font-style: normal; color: var(--dim); font-size: 11px; }
+.t-teraz-walka code { margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--muted); }
+
+/* Drabinka: kolumna = runda */
+.t-drabinka-naglowek { margin: 34px 0 12px; }
+.t-drabinka-naglowek h3 { margin: 0 0 4px; font-size: 22px; }
+.t-drabinka-naglowek p { margin: 0; color: var(--muted); font-size: 14px; }
+.t-drabinka {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 14px;
+  overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity;
+}
+.t-runda { display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
+.t-runda h4 {
+  margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
+  background: rgba(59, 15, 92, .45); color: var(--muted);
+}
+.t-runda h4.trwa { color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 77, 109, .5); }
+.t-dgrupa { padding: 6px 10px 6px; border: 1px solid var(--line); border-radius: 10px; background: rgba(59, 15, 92, .2); }
+.t-dgrupa.pierwsza { border-color: rgba(244, 192, 74, .45); }
+.t-dgrupa-nr { display: block; margin: 0 0 2px 4px; font: 600 11px var(--f-mono); color: var(--dim); letter-spacing: .05em; }
+.t-dgrupa.pierwsza .t-dgrupa-nr { color: var(--gold); }
+.t-dgrupa ol { margin: 0; padding: 0; list-style: none; }
+.t-dgrupa li {
+  display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 6px; font-size: 13px;
+  cursor: pointer; transition: opacity .15s, background .15s;
+}
+.t-dgrupa li .m { min-width: 18px; color: var(--dim); font-size: 11px; }
+.t-dgrupa li img { border-radius: 3px; image-rendering: pixelated; }
+.t-dgrupa li .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.t-dgrupa li b { color: var(--ok); font-size: 12px; }
+.t-dgrupa li small { min-width: 30px; text-align: right; color: var(--dim); font-size: 11px; }
+.t-dgrupa li:first-child .n { color: var(--gold); }
+.t-dgrupa li.walczy .n::after { content: " ⚔️"; animation: t-puls 1s ease-in-out infinite alternate; }
+.t-dgrupa li.medal1 .m::before { content: "🥇"; }
+.t-dgrupa li.medal2 .m::before { content: "🥈"; }
+.t-dgrupa li.medal3 .m::before { content: "🥉"; }
+.t-dgrupa li[class*="medal"] .m { font-size: 0; }
+.t-dgrupa li[class*="medal"] .m::before { font-size: 13px; }
+.t-drabinka.wybor li { opacity: .3; }
+.t-drabinka.wybor li.on { opacity: 1; background: rgba(236, 72, 153, .22); box-shadow: inset 0 0 0 1px rgba(236, 72, 153, .6); }
