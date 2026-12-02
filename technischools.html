@@ -278,7 +278,7 @@
             const a = el("span", m.zwyciezca === m.a ? "w" : m.zwyciezca ? "l" : "", m.a);
             const b = el("span", m.zwyciezca === m.b ? "w" : m.zwyciezca ? "l" : "", m.b);
             const ikona = m.status === "trwa" ? "⚔️" : m.status === "zlecony" ? "⏳" : m.status === "walkower" ? "🏳️" : m.zwyciezca ? "✔" : "·";
-            li.append(el("i", null, ikona), a, el("em", null, "vs"), b);
+            li.append(el("i", null, ikona), a, el("em", null, wynikMeczu(m)), b);
             lista.append(li);
           });
           karta.append(tabela, lista);
@@ -287,6 +287,11 @@
 
         rysujTeraz(t);
         rysujDrabinke(t);
+      }
+
+      // Wynik meczu do 2 wygranych (np. 1:0), a przed pierwszą rundą "vs"
+      function wynikMeczu(m) {
+        return m.wa || m.wb ? `${m.wa}:${m.wb}` : "vs";
       }
 
       // Walki trwające teraz - z podpowiedzią, jak je oglądać na serwerze
@@ -300,7 +305,7 @@
           const d = el("div", "t-teraz-walka");
           const ga = Object.assign(el("img"), { src: glowa(w.a, 32), alt: "", width: 24, height: 24 });
           const gb = Object.assign(el("img"), { src: glowa(w.b, 32), alt: "", width: 24, height: 24 });
-          d.append(el("small", "mono", `G${w.g}`), ga, el("span", null, w.a), el("em", null, "vs"), el("span", null, w.b), gb,
+          d.append(el("small", "mono", `G${w.g}`), ga, el("span", null, w.a), el("em", null, wynikMeczu(w)), el("span", null, w.b), gb,
             el("code", "mono", `/cam ${w.a}`));
           return d;
         }));
