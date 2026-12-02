@@ -296,3 +296,32 @@
   .t-profil-tryby { font-size: 13px; }
   .t-profil-tryby th, .t-profil-tryby td { padding: 6px 4px; }
 }
+
+/* ranking ELO */
+.t-ranking { padding: 24px 0 56px; }
+.t-rtryby { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.t-rtryb {
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: transparent;
+  color: var(--muted); font: 600 14px inherit; cursor: pointer;
+}
+.t-rtryb:hover { color: var(--text, #fff); border-color: var(--violet); }
+.t-rtryb.on { color: #fff; border-color: transparent; background: linear-gradient(90deg, var(--violet), var(--pink)); }
+.t-rlista { margin: 0; padding: 0; list-style: none; counter-reset: rmiejsce; max-width: 720px; }
+.t-rlista li {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line);
+  counter-increment: rmiejsce; border-radius: 8px;
+}
+.t-rlista li:not(.t-pusto)::before { content: counter(rmiejsce); min-width: 24px; font: 700 15px var(--f-mono); color: var(--dim); text-align: right; }
+.t-rlista li:nth-child(1)::before { color: var(--gold); }
+.t-rlista li:nth-child(2)::before { color: #c9d1d9; }
+.t-rlista li:nth-child(3)::before { color: #cd7f32; }
+.t-rlista li:nth-child(1) .t-gracz-nick { color: var(--gold); }
+.t-rlista img { border-radius: 5px; image-rendering: pixelated; }
+.t-rlista .t-gracz-nick { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.t-rlista small { color: var(--dim); font-size: 12px; }
+.t-rlista b { color: var(--ok); font-size: 15px; min-width: 76px; text-align: right; }
+.t-rlista li.klik:hover { background: rgba(236, 72, 153, .1); cursor: pointer; }
+@media (max-width: 560px) {
+  .t-rlista li { gap: 8px; padding: 9px 6px; }
+  .t-rlista small { display: none; }
+}

@@ -26,6 +26,10 @@
       "destination": "https://panel.bettergame.pl/turniej/api/profil"
     },
     {
+      "source": "/api/turniej/ranking",
+      "destination": "https://panel.bettergame.pl/turniej/api/ranking"
+    },
+    {
       "source": "/api/earth/ranking",
       "destination": "https://panel.bettergame.pl/sklep/earth/ranking.php"
     },

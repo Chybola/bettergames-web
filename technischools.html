@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
-  <link rel="stylesheet" href="css/technischools.css?v=5">
+  <link rel="stylesheet" href="css/technischools.css?v=6">
 </head>
 <body>
 
@@ -153,6 +153,20 @@
         <p class="t-licznik mono" data-t-licznik></p>
         <ol class="t-gracze" data-t-gracze><li class="t-pusto">Wczytuję listę…</li></ol>
         <p class="t-podpowiedz">Kliknij gracza, żeby zobaczyć jego profil i statystyki.</p>
+      </div>
+    </section>
+
+    <section id="ranking" class="t-ranking">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Duels</p>
+            <h2>Ranking ELO</h2>
+          </div>
+          <p>Najlepsi gracze w każdym trybie na serwerze Duels. Odświeża się co minutę.</p>
+        </div>
+        <div class="t-rtryby" role="tablist" data-t-rtryby></div>
+        <ol class="t-rlista" data-t-rlista><li class="t-pusto">Wczytuję ranking…</li></ol>
       </div>
     </section>
   </main>
@@ -544,6 +558,52 @@
           przycisk.disabled = false;
         }
       });
+
+      // ---------- ranking ELO ----------
+      let ranking = null, rTryb = "ogolny";
+
+      function rysujRanking() {
+        const zakladki = $("[data-t-rtryby]"), lista = $("[data-t-rlista]");
+        if (!ranking) return;
+        const tryby = [{ id: "ogolny", nazwa: "Ogólny" }, ...ranking.tryby.filter((t) => t.gracze.length)];
+        if (!tryby.some((t) => t.id === rTryb)) rTryb = "ogolny";
+        zakladki.replaceChildren(...tryby.map((t) => {
+          const b = el("button", "t-rtryb" + (t.id === rTryb ? " on" : ""), t.nazwa);
+          b.type = "button";
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", String(t.id === rTryb));
+          b.addEventListener("click", () => { rTryb = t.id; rysujRanking(); });
+          return b;
+        }));
+        const ogolny = rTryb === "ogolny";
+        const gracze = ogolny ? ranking.ogolny : ranking.tryby.find((t) => t.id === rTryb).gracze;
+        if (!gracze.length) {
+          lista.replaceChildren(el("li", "t-pusto", "Nikt jeszcze nie grał w tym trybie."));
+          return;
+        }
+        lista.replaceChildren(...gracze.map((g) => {
+          const li = el("li");
+          const img = Object.assign(el("img"), { src: glowa(g.nick, 32), alt: "", width: 28, height: 28, loading: "lazy" });
+          const gier = g.w + g.p;
+          const proc = gier ? Math.round((g.w / gier) * 100) : 0;
+          li.append(img, el("span", "t-gracz-nick", g.nick),
+            el("small", "mono", `${g.w}W / ${g.p}P · ${proc}%`),
+            el("b", "mono", ogolny ? `${g.w} wygr.` : `${g.elo} ELO`));
+          klikProfil(li, g.nick);
+          return li;
+        }));
+      }
+
+      (async function petlaRankingu() {
+        try {
+          const r = await fetch("/api/turniej/ranking", { cache: "no-store" });
+          if (r.ok) { ranking = await r.json(); rysujRanking(); }
+          else if (!ranking) $("[data-t-rlista]").replaceChildren(el("li", "t-pusto", "Ranking chwilowo niedostępny."));
+        } catch {
+          if (!ranking) $("[data-t-rlista]").replaceChildren(el("li", "t-pusto", "Nie udało się wczytać rankingu."));
+        }
+        setTimeout(petlaRankingu, 60000);
+      })();
 
       (async function petla() {
         await odswiez();
