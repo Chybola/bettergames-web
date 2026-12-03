@@ -115,7 +115,8 @@
       </div>
     </section>
 
-    <section id="ranking" class="e-ranking">
+    <!-- ranking pokazuje się dopiero od startu Earth SMP (11.12 20:00) - wcześniej w bazie są tylko państwa z testów -->
+    <section id="ranking" class="e-ranking" hidden>
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -188,6 +189,12 @@
   <script src="js/mapa-earth.js?v=3" defer></script>
   <script>
     (async function ranking() {
+      const sekcja = document.getElementById("ranking");
+      if (!earthWystartowal()) {
+        setTimeout(ranking, 15000);
+        return;
+      }
+      sekcja.hidden = false;
       const tb = document.querySelector("[data-ranking]");
       const razem = document.querySelector("[data-ranking-razem]");
       const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
