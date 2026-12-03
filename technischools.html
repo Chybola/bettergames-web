@@ -51,7 +51,7 @@
       <div class="wrap">
         <p class="kicker">BetterGame × Technischools</p>
         <h1 class="td" data-t-nazwa>Turniej PvP<br><span class="td-pink">Technischools.</span></h1>
-        <p class="lead" data-t-opis>Pojedynki 1 na 1 w grupach — w swojej grupie walczysz z każdym, a miejsce w grupie decyduje o kolejnej grupie. Zwycięzca grupy 1 w ostatniej rundzie wygrywa turniej.</p>
+        <p class="lead" data-t-opis>Pojedynki 1 na 1 w grupach — w swojej grupie walczysz z każdym, a miejsce w grupie decyduje o kolejnej grupie. Każda runda to inny tryb: Sword, Axe, UHC i Netherite Pot. Każda grupa ostatniej rundy ma swojego zwycięzcę.</p>
         <div class="t-fakty">
           <div><span>📅 Termin</span><b data-t-termin>—</b></div>
           <div><span>⚔️ Tryb</span><b data-t-tryb>—</b></div>
@@ -255,20 +255,21 @@
         sekcja.hidden = false;
 
         const koniec = t.etap === "koniec";
-        $("[data-t-runda]").textContent = koniec ? "Wyniki turnieju" : `Runda ${t.runda} z ${t.rundy}`;
+        const tryb = t.tryb ? ` · ${t.tryb}` : "";
+        $("[data-t-runda]").textContent = koniec ? "Wyniki turnieju" : `Runda ${t.runda} z ${t.rundy}${tryb}`;
         $("[data-t-runda-opis]").textContent =
-          koniec ? "Turniej zakończony. Poniżej ostatnia runda – zwycięzca grupy 1 wygrywa cały turniej."
-          : t.etap === "przerwa" ? `Przerwa – kolejna runda za ${t.przerwaSek} s. Miejsce w grupie = numer nowej grupy.`
+          koniec ? "Turniej zakończony. Każda grupa ostatniej rundy ma swojego zwycięzcę."
+          : t.etap === "przerwa" ? `Przerwa – kolejna runda (${t.tryb || "?"}) za ${t.przerwaSek} s. Miejsce w grupie = numer nowej grupy.`
           : t.etap === "pauza" ? "Turniej wstrzymany przez organizatora."
-          : "W grupie każdy walczy z każdym. Miejsce w grupie = numer grupy w kolejnej rundzie.";
+          : `W grupie każdy walczy z każdym. Po rundzie zmiana grup i trybu${t.tryby && t.tryby.length > 1 ? " (" + t.tryby.join(" → ") + ")" : ""}.`;
 
         const podium = $("[data-t-podium]");
         podium.hidden = !koniec || !t.wynik.length;
         if (koniec) {
-          podium.replaceChildren(...t.wynik.slice(0, 3).map((nick, i) => {
-            const d = el("div", "t-podium-" + (i + 1));
+          podium.replaceChildren(...t.wynik.map((nick, i) => {
+            const d = el("div", "t-podium-1");
             const img = Object.assign(el("img"), { src: glowa(nick, 64), alt: "", width: 64, height: 64 });
-            d.append(el("span", "t-medal", ["🥇", "🥈", "🥉"][i]), img, el("b", null, nick), el("small", null, `${i + 1}. miejsce`));
+            d.append(el("span", "t-medal", "🏆"), img, el("b", null, nick), el("small", null, `Zwycięzca grupy ${i + 1}`));
             return d;
           }));
         }
