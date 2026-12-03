@@ -73,6 +73,30 @@ function odliczania() {
 }
 odliczania();
 
+// Teksty, które same zmieniają się w chwili startu Earth SMP: [data-po-starcie="nowy HTML"]
+// (moment startu: data-start="ISO", domyślnie EARTH_START). Dzięki temu po 11.12 20:00 nie trzeba nic wdrażać.
+const EARTH_START = "2026-12-11T20:00:00+01:00";
+const earthWystartowal = () => Date.now() >= Date.parse(EARTH_START);
+function poStarcie() {
+  const pola = [...document.querySelectorAll("[data-po-starcie]")];
+  if (!pola.length) return;
+  let t = null;
+  const sprawdz = () => {
+    let czeka = 0;
+    for (const el of pola) {
+      if (el.dataset.poStarcieGotowe) continue;
+      if (Date.now() >= Date.parse(el.dataset.start || EARTH_START)) {
+        el.innerHTML = el.dataset.poStarcie;
+        el.dataset.poStarcieGotowe = "1";
+      } else czeka++;
+    }
+    if (!czeka && t) clearInterval(t);
+  };
+  sprawdz();
+  t = setInterval(sprawdz, 1000);
+}
+poStarcie();
+
 function wczytajKoszyk() {
   try {
     const dane = JSON.parse(localStorage.getItem(KLUCZ_KOSZYKA) || "[]");

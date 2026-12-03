@@ -63,7 +63,7 @@
         </div>
 
         <div class="e-cta">
-          <a class="btn btn-pink" href="sklep.html#earthsmp">Przedsprzedaż rang</a>
+          <a class="btn btn-pink" href="sklep.html#earthsmp" data-po-starcie="Rangi Earth SMP">Przedsprzedaż rang</a>
           <a class="btn btn-ghost" href="#mapa">Zobacz mapę</a>
         </div>
       </div>
@@ -167,9 +167,9 @@
 
     <section class="shop-cta e-sklep">
       <div class="wrap">
-        <p class="kicker">Przedsprzedaż</p>
+        <p class="kicker" data-po-starcie="Rangi">Przedsprzedaż</p>
         <h2 class="td">Ranga gotowa<br><span class="td-pink">na start.</span></h2>
-        <p>Rangi VIP–BETTER i klucze do skrzynek kupisz już teraz. Wpadną same w chwili startu, a czas rangi liczy się od startu trybu. Z rangą masz więcej domów i ofert na rynku.</p>
+        <p data-po-starcie="Rangi VIP–BETTER i klucze do skrzynek wpadają na konto zaraz po zatwierdzeniu zakupu. Z rangą masz więcej domów i ofert na rynku.">Rangi VIP–BETTER i klucze do skrzynek kupisz już teraz. Wpadną same w chwili startu, a czas rangi liczy się od startu trybu. Z rangą masz więcej domów i ofert na rynku.</p>
         <a class="btn btn-pink" href="sklep.html#earthsmp">Rangi Earth SMP</a>
       </div>
     </section>
@@ -184,7 +184,7 @@
     </div>
   </footer>
 
-  <script src="js/wspolne.js?v=bf7"></script>
+  <script src="js/wspolne.js?v=start1"></script>
   <script src="js/mapa-earth.js?v=3" defer></script>
   <script>
     (async function ranking() {
@@ -197,7 +197,7 @@
         const d = await r.json();
         if (!r.ok || !d.panstwa) throw new Error();
         if (!d.panstwa.length) {
-          tb.innerHTML = '<tr><td colspan="7" class="e-ranking-pusto">Jeszcze nie ma państw — ranking ruszy razem ze startem 11.12 o 20:00.</td></tr>';
+          tb.innerHTML = `<tr><td colspan="7" class="e-ranking-pusto">${earthWystartowal() ? "Jeszcze nikt nie założył państwa — wbijaj i bądź pierwszy: <b>/panstwo zaloz</b>!" : "Jeszcze nie ma państw — ranking ruszy razem ze startem 11.12 o 20:00."}</td></tr>`;
         } else {
           tb.innerHTML = d.panstwa.map((n, i) => `<tr><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td><b>${esc(n.nazwa)}</b>${n.lider ? `<small>${esc(n.lider)}</small>` : ""}</td>
             <td>${zl(n.punkty)}</td><td>${zl(n.teren)}</td><td>${n.czlonkowie}</td><td>${n.wygrane}</td><td>${n.regiony}</td></tr>`).join("");

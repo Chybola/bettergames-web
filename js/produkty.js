@@ -5,10 +5,11 @@
 
 const TRYBY = [
   { id: "genblock", nazwa: "GenBlock", opis: "Generatory, ulepszenia, rankingi", kolor: "#ff2fb0" },
-  // przedsprzedaz: zakupy czekają w kolejce wydań (serwer "earthsmp") i wpadają w dniu startu trybu
+  // przedsprzedaz: zakupy czekają w kolejce wydań (serwer "earthsmp") i wpadają w dniu startu trybu.
+  // Po starcie (11.12 20:00) napis znika sam - zakupy wydaje od razu BetterSklep na Earth SMP.
   {
     id: "earthsmp", nazwa: "Earth SMP", opis: "Mapa Ziemi, państwa, wojny", kolor: "#34d399",
-    przedsprzedaz: "Przedsprzedaż - Earth SMP startuje w piątek 11.12 o 20:00. Zakupy wydamy automatycznie przy starcie, a rangi będą liczone od startu trybu.",
+    przedsprzedaz: Date.now() >= Date.parse("2026-12-11T20:00:00+01:00") ? null : "Przedsprzedaż - Earth SMP startuje w piątek 11.12 o 20:00. Zakupy wydamy automatycznie przy starcie, a rangi będą liczone od startu trybu.",
   },
 ];
 
