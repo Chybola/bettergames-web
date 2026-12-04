@@ -11,7 +11,22 @@ const produkt = (id) => PRODUKTY.find((p) => p.id === id);
 const tryb = (id) => TRYBY.find((t) => t.id === id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[z]);
 
-let koszyk = wczytajKoszyk().filter((poz) => produkt(poz.id));
+// Ranga (albo zestaw z rangą) - zamówienie idzie na jeden nick, więc najwyżej jedna ranga na tryb, w ilości 1
+const jestRanga = (p) => p.kategoria === "rangi" || p.ranga === true;
+
+function poprawRangi(lista) {
+  const tryby = new Set();
+  return lista.filter((poz) => {
+    const p = produkt(poz.id);
+    if (!jestRanga(p)) return true;
+    if (tryby.has(p.tryb)) return false;
+    tryby.add(p.tryb);
+    poz.ilosc = 1;
+    return true;
+  });
+}
+
+let koszyk = poprawRangi(wczytajKoszyk().filter((poz) => produkt(poz.id)));
 let krok = "lista";
 let wybranyTryb = tryb(location.hash.slice(1)) ? location.hash.slice(1) : TRYBY[0].id;
 let wybranaKategoria = "wszystko";
@@ -120,17 +135,37 @@ function ustawTryb(id) {
 /* ---------- koszyk ---------- */
 
 function dodaj(id) {
+  const p = produkt(id);
   const poz = koszyk.find((k) => k.id === id);
+  if (jestRanga(p)) {
+    if (poz) {
+      pokazToast(`${p.nazwa} już jest w koszyku - rangę kupujesz raz na nick`);
+      return;
+    }
+    const inna = koszyk.find((k) => k.id !== id && jestRanga(produkt(k.id)) && produkt(k.id).tryb === p.tryb);
+    if (inna) {
+      const stara = produkt(inna.id).nazwa;
+      koszyk = koszyk.map((k) => (k === inna ? { id, ilosc: 1 } : k));
+      zapiszKoszyk(koszyk);
+      renderujKoszyk();
+      pokazToast(`Zamieniono ${stara} na ${p.nazwa} - jedna ranga na nick (${tryb(p.tryb).nazwa})`);
+      return;
+    }
+  }
   if (poz) poz.ilosc = Math.min(poz.ilosc + 1, 10);
   else koszyk.push({ id, ilosc: 1 });
   zapiszKoszyk(koszyk);
   renderujKoszyk();
-  pokazToast(`Dodano: ${produkt(id).nazwa} (${tryb(produkt(id).tryb).nazwa})`);
+  pokazToast(`Dodano: ${p.nazwa} (${tryb(p.tryb).nazwa})`);
 }
 
 function zmienIlosc(id, zmiana) {
   const poz = koszyk.find((k) => k.id === id);
   if (!poz) return;
+  if (zmiana > 0 && jestRanga(produkt(id))) {
+    pokazToast("Rangę kupujesz raz na nick");
+    return;
+  }
   poz.ilosc += zmiana;
   if (poz.ilosc <= 0) koszyk = koszyk.filter((k) => k.id !== id);
   poz.ilosc = Math.min(poz.ilosc, 10);
@@ -154,7 +189,7 @@ function renderujKoszyk() {
           <div class="qty">
             <button data-ilosc="${p.id}" data-zmiana="-1" aria-label="Mniej">−</button>
             <span class="mono">${poz.ilosc}</span>
-            <button data-ilosc="${p.id}" data-zmiana="1" aria-label="Więcej">+</button>
+            <button data-ilosc="${p.id}" data-zmiana="1" aria-label="Więcej"${jestRanga(p) ? ' disabled title="Rangę kupujesz raz na nick"' : ""}>+</button>
           </div>
           <strong class="line-sum">${zl(p.cena * poz.ilosc)}</strong>
         </li>`;

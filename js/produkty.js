@@ -78,6 +78,7 @@ const PRODUKTY = [
     tryb: "genblock",
     kategoria: "zestawy",
     nazwa: "Zestaw BETTER+",
+    ranga: true, // zawiera rangę - liczy się do limitu jednej rangi na nick
     okres: "30 dni",
     cena: 11999,
     kolor: "#f4c04a",
