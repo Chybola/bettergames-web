@@ -1,10 +1,14 @@
-// TYMCZASOWO: przerwa techniczna strony (Vercel Routing Middleware).
-// Otwarcie strony: usuń ten plik (git rm middleware.js) i wypchnij na main – albo `git revert` tego commita.
+// TYMCZASOWO: przerwa techniczna strony + oznaczanie i blokada odwiedzających (Vercel Routing Middleware).
+// Otwarcie strony: usuń ten plik (git rm middleware.js) i wypchnij na main – albo `git revert` commitów z przerwą.
 // Panel adminów sklepu (/sklep/panel) i /api zostają dostępne.
+// Ciasteczko bg_sid (losowe ID, Domain=bettergame.pl) widzi też panel.bettergame.pl – piksel /sklep/bg.gif zapisuje ID z IP w logu VPS.
+// Blokada: pytamy VPS (https://panel.bettergame.pl/bg-sprawdz) – listy są tylko na VPS (/usr/local/sbin/bg-blokada.sh).
 
 export const config = {
   matcher: ["/((?!sklep/panel|api/|img/|css/|favicon).*)"],
 };
+
+const SPRAWDZ = "https://panel.bettergame.pl/bg-sprawdz";
 
 const STRONA = `<!DOCTYPE html>
 <html lang="pl">
@@ -32,12 +36,51 @@ const STRONA = `<!DOCTYPE html>
   <p>Nowości i pomoc znajdziesz na naszym Discordzie.</p>
   <a class="d" href="https://discord.gg/CQPRgtxKVa" rel="noopener">Dołącz na Discordzie</a>
 </div>
+<img src="https://panel.bettergame.pl/sklep/bg.gif" alt="" width="1" height="1" style="position:absolute;opacity:0">
 </body>
 </html>`;
 
-export default function middleware() {
-  return new Response(STRONA, {
-    status: 503,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "3600", "Cache-Control": "no-store" },
-  });
+const ZABLOKOWANE = `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>403 – BetterGame.pl</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#110920;color:#ece6f7;font:16px/1.6 system-ui,sans-serif;text-align:center}</style>
+</head><body><div><h1>403</h1><p>Dostęp zablokowany.</p></div></body></html>`;
+
+function ciasteczko(req, nazwa) {
+  const m = (req.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)" + nazwa + "=([^;]+)"));
+  return m ? m[1] : "";
+}
+
+function noweId() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+export default async function middleware(req) {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "";
+  let sid = ciasteczko(req, "bg_sid");
+  const nowe = !/^[0-9a-f]{32}$/.test(sid);
+  if (nowe) sid = noweId();
+  const admin = ciasteczko(req, "bg_admin");
+
+  let zablokowany = false;
+  try {
+    const odp = await fetch(SPRAWDZ, {
+      headers: {
+        "X-Forwarded-For": ip,
+        Cookie: `bg_sid=${sid}` + (admin ? `; bg_admin=${admin}` : ""),
+        "User-Agent": req.headers.get("user-agent") || "-",
+        "X-Sciezka": new URL(req.url).pathname,
+      },
+      signal: AbortSignal.timeout(1500),
+    });
+    zablokowany = odp.status === 403;
+  } catch {
+    /* VPS nie odpowiada - nie blokujemy */
+  }
+
+  const naglowki = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" };
+  if (nowe) naglowki["Set-Cookie"] = `bg_sid=${sid}; Domain=bettergame.pl; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`;
+  if (zablokowany) return new Response(ZABLOKOWANE, { status: 403, headers: naglowki });
+  naglowki["Retry-After"] = "3600";
+  return new Response(STRONA, { status: 503, headers: naglowki });
 }
