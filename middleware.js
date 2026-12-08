@@ -2,7 +2,7 @@
 // Otwarcie strony: usuń ten plik (git rm middleware.js) i wypchnij na main – albo `git revert` commitów z przerwą.
 // Panel adminów sklepu (/sklep/panel) i /api zostają dostępne.
 // Ciasteczko bg_sid (losowe ID, Domain=bettergame.pl) widzi też panel.bettergame.pl – piksel /sklep/bg.gif zapisuje ID z IP w logu VPS.
-// Blokada: pytamy VPS (https://panel.bettergame.pl/bg-sprawdz) – listy są tylko na VPS (/usr/local/sbin/bg-blokada.sh).
+// Admin i zaufani (link /bg-zaufany) widzą prawdziwą stronę. Blokada: pytamy VPS (https://panel.bettergame.pl/bg-sprawdz) – listy są tylko na VPS (/usr/local/sbin/bg-blokada.sh).
 
 export const config = {
   matcher: ["/((?!sklep/panel|api/|img/|css/|favicon).*)"],
@@ -61,22 +61,27 @@ export default async function middleware(req) {
   const nowe = !/^[0-9a-f]{32}$/.test(sid);
   if (nowe) sid = noweId();
   const admin = ciasteczko(req, "bg_admin");
+  const zaufany = ciasteczko(req, "bg_zaufany");
 
   let zablokowany = false;
+  let pelna = false; // admin i zaufani: prawdziwa strona mimo przerwy
   try {
     const odp = await fetch(SPRAWDZ, {
       headers: {
         "X-Forwarded-For": ip,
-        Cookie: `bg_sid=${sid}` + (admin ? `; bg_admin=${admin}` : ""),
+        Cookie: `bg_sid=${sid}` + (admin ? `; bg_admin=${admin}` : "") + (zaufany ? `; bg_zaufany=${zaufany}` : ""),
         "User-Agent": req.headers.get("user-agent") || "-",
         "X-Sciezka": new URL(req.url).pathname,
       },
       signal: AbortSignal.timeout(1500),
     });
     zablokowany = odp.status === 403;
+    pelna = odp.status === 200;
   } catch {
     /* VPS nie odpowiada - nie blokujemy */
   }
+
+  if (pelna) return; // przepuszczamy do prawdziwej strony
 
   const naglowki = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" };
   if (nowe) naglowki["Set-Cookie"] = `bg_sid=${sid}; Domain=bettergame.pl; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`;
