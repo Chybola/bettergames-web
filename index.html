@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
   <link rel="stylesheet" href="css/kino.css?v=1">
+  <link rel="stylesheet" href="css/hero3d.css?v=1">
 </head>
 <body data-platki="14">
 
@@ -50,48 +51,41 @@
   </header>
 
   <main>
-    <!-- HERO -->
-    <section class="hero" data-kino="BETTERGAME" data-kino-bloki="trawa,ametyst,diament,zloto,sakura,tnt,obsydian,kamien">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="status"><i></i><span data-online>sprawdzam serwer…</span></p>
-          <h1 class="td">Wpadasz na<br>chwilę, zostajesz<br><span class="td-pink">do rana.</span></h1>
-          <p class="lead">BetterGame to serwer Minecraft robiony przez graczy dla graczy, z ekipą, która faktycznie odpisuje na Discordzie.</p>
+    <!-- HERO 3D: blok trybu pochyla się za kursorem, karty po prawej przełączają tryb (js/hero3d.js) -->
+    <section class="h3" data-h3 data-tryb="genblock">
+      <div class="h3-czastki" aria-hidden="true"></div>
+      <div class="h3-tyl" aria-hidden="true"></div>
+      <div class="h3-srodek" aria-hidden="true"><div class="h3-kostka"></div></div>
+      <div class="h3-przod" aria-hidden="true"></div>
 
-          <div class="ip-box">
-            <div>
-              <small>Java · adres serwera</small>
-              <strong class="mono">bettergame.pl</strong>
-            </div>
-            <button class="btn btn-pink" data-kopiuj-ip>
-              Kopiuj IP
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-            </button>
-          </div>
-          <div class="ip-box ip-box-bedrock">
-            <div>
-              <small>Bedrock · telefon, konsola, Windows</small>
-              <strong class="mono">mc.bettergame.pl <span>port 19132</span></strong>
-            </div>
-            <button class="btn btn-ghost" data-kopiuj-ip="mc.bettergame.pl">
-              Kopiuj
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-            </button>
-          </div>
-          <p class="hero-note">Java Edition <span class="mono">1.20 – 1.21</span> · Bedrock na telefonie, konsoli i Windowsie</p>
+      <div class="h3-lewa">
+        <p class="status"><i></i><span data-online>sprawdzam serwer…</span></p>
+        <h1 class="h3-tytul">Wpadasz<br><span>na chwilę.</span></h1>
+        <p class="h3-opis">Serwer Minecraft robiony przez graczy dla graczy, z ekipą, która faktycznie odpisuje na Discordzie. Zostajesz do rana.</p>
+        <button class="h3-ip" data-kopiuj-ip>
+          <span><small>Java · kopiuj IP</small><b class="mono">bettergame.pl</b></span>
+          <i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></i>
+        </button>
+        <p class="h3-bedrock">Bedrock: <button class="inline-ip mono" data-kopiuj-ip="mc.bettergame.pl">mc.bettergame.pl</button> port <span class="mono">19132</span></p>
+        <div class="h3-odznaka">
+          <span class="h3-odznaka-ikona" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span>
+          <span><small>JAVA 1.20 – 1.21</small><b>Bedrock: telefon, konsola, Windows</b></span>
         </div>
+      </div>
 
-        <div class="hero-art" aria-hidden="true">
-          <div class="halo"></div>
-          <img class="hero-logo" src="img/logo.webp" alt="" width="900" height="849">
-          <div class="term">
-            <div class="term-bar"><span></span><span></span><span></span></div>
-            <p><em>[GenBlock]</em> <b class="v">Kuba_</b>: ile masz generatorów?</p>
-            <p><em>[GenBlock]</em> <b class="p">mrowa</b>: 14, zaraz ulepszam</p>
-            <p><em>[GenBlock]</em> <b class="v">Kuba_</b>: dogonię cię do wieczora</p>
-            <p class="sys">» wiktorr dołączył do gry</p>
-            <p class="cur">_</p>
-          </div>
+      <div class="h3-prawa">
+        <div class="h3-karty" role="group" aria-label="Tryby gry">
+          <button class="h3-karta" data-h3-karta="genblock" aria-pressed="true"><span class="h3-mini" data-blok="diament"></span><b>GenBlock</b><small>już działa</small></button>
+          <button class="h3-karta" data-h3-karta="earth" aria-pressed="false"><span class="h3-mini" data-blok="trawa"></span><b>Earth SMP</b><small data-po-starcie="już działa">start 11.12</small></button>
+          <button class="h3-karta" data-h3-karta="duels" aria-pressed="false"><span class="h3-mini" data-blok="tnt"></span><b>Duels</b><small>PvP 1 na 1</small></button>
+        </div>
+        <div class="h3-strzalki">
+          <button class="h3-strzalka" data-h3-krok="-1" aria-label="Poprzedni tryb">←</button>
+          <button class="h3-strzalka" data-h3-krok="1" aria-label="Następny tryb">→</button>
+        </div>
+        <div class="h3-tryb" aria-live="polite">
+          <p class="h3-bok"><span data-h3-haslo>Stawiaj</span><br><b data-h3-nazwa>GenBlock</b></p>
+          <a class="h3-link" data-h3-link href="sklep.html#genblock">Rangi GenBlocka →</a>
         </div>
       </div>
     </section>
@@ -272,5 +266,6 @@
 
   <script src="js/wspolne.js?v=start1"></script>
   <script src="js/kino.js?v=1" defer></script>
+  <script src="js/hero3d.js?v=1" defer></script>
 </body>
 </html>

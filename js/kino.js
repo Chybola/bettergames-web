@@ -114,6 +114,8 @@
     return b;
   }
 
+  window.KinoBlok = blok;   // hero 3D strony głównej (js/hero3d.js) buduje z tego swoje bloki
+
   // miejsca bloków (procent sceny, rozmiar px, głębia 0..1): wokół tekstu, nie na nim
   const MIEJSCA = [
     { x: 1.5, y: 58, r: 70, z: 0.9 }, { x: 92, y: 8, r: 88, z: 1 }, { x: 86, y: 78, r: 56, z: 0.6 },

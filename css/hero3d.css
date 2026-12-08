@@ -1,0 +1,253 @@
+/* Hero 3D strony głównej (js/hero3d.js): tło w kolorze trybu, blok na środku, bloki wokół, cząstki XP */
+
+/* kolory jako <color>, żeby przejście między trybami było płynne */
+@property --h3-in { syntax: "<color>"; inherits: true; initial-value: #7c2fd6; }
+@property --h3-mid { syntax: "<color>"; inherits: true; initial-value: #3b0f5c; }
+@property --h3-out { syntax: "<color>"; inherits: true; initial-value: #110920; }
+
+.h3 {
+  --h3-in: #7c2fd6;
+  --h3-mid: #3b0f5c;
+  --h3-out: #110920;
+  --h3-akcent: #ff9bd6;
+  --h3-xp: #c8ff5a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(640px, calc(100svh - 72px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  padding: 40px max(24px, calc((100vw - 1280px) / 2)) 48px;
+  background: radial-gradient(circle at 50% 50%, var(--h3-in) 0%, var(--h3-mid) 50%, var(--h3-out) 100%);
+  transition: --h3-in 1.2s cubic-bezier(.4, 0, .2, 1), --h3-mid 1.2s cubic-bezier(.4, 0, .2, 1), --h3-out 1.2s cubic-bezier(.4, 0, .2, 1);
+}
+.h3[data-tryb="earth"] { --h3-in: #1f9a68; --h3-mid: #0b4a3a; --h3-out: #06140f; --h3-akcent: #8ff0c0; --h3-xp: #c8ff5a; }
+.h3[data-tryb="duels"] { --h3-in: #c42d52; --h3-mid: #4f0f27; --h3-out: #14060b; --h3-akcent: #ffb3c4; --h3-xp: #ffd35a; }
+/* przejście w tło strony pod spodem */
+.h3::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 120px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+/* ---------- warstwy sceny ---------- */
+.h3-czastki, .h3-tyl, .h3-przod, .h3-srodek { position: absolute; inset: 0; pointer-events: none; }
+.h3-czastki { z-index: 0; }
+.h3-tyl { z-index: 0; }
+.h3-srodek { z-index: 1; display: grid; place-items: center; padding-left: 9vw; opacity: 0; animation: h3-wejscie 1.5s ease-out .3s forwards; }
+.h3-przod { z-index: 4; }
+
+@keyframes h3-wejscie { to { opacity: 1; } }
+
+.h3-kostka {
+  --r: min(36vh, 300px);
+  perspective: 1100px;
+  animation: h3-unos 6s ease-in-out infinite;
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5));
+}
+.h3-kostka .kino-blok { animation: none; transition: filter .2s; }
+.h3-kostka::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--h3-akcent) 22%, transparent), transparent 65%);
+}
+@keyframes h3-unos { 0%, 100% { translate: 0 0; } 50% { translate: 0 -20px; } }
+
+/* bloki wokół: pozycje i rozmiary jak warstwy głębi */
+.h3-pl {
+  position: absolute;
+  perspective: 600px;
+  transition: opacity .3s;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35));
+}
+.h3-pl.leci { transition: transform .5s cubic-bezier(.55, 0, .9, .4), opacity .5s; }
+.h3-pl.wraca { transition: transform .9s cubic-bezier(.34, 1.56, .64, 1), opacity .5s; }
+.h3-pl .kino-blok { animation: none; }
+.h3-tyl .h3-pl { opacity: .65; filter: blur(1.5px) drop-shadow(0 8px 12px rgba(0, 0, 0, .3)); }
+
+/* cząstki XP lecą od dołu */
+.h3-xp {
+  position: absolute;
+  bottom: -30px;
+  width: var(--s, 10px);
+  height: var(--s, 10px);
+  border-radius: 3px;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--h3-xp) 45%, color-mix(in srgb, var(--h3-xp) 60%, #000) 100%);
+  box-shadow: 0 0 12px var(--h3-xp);
+  animation: h3-xp var(--t, 6s) linear forwards;
+}
+@keyframes h3-xp {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: var(--o, .5); }
+  90% { opacity: var(--o, .5); }
+  100% { transform: translate(30px, -110vh) rotate(360deg); opacity: 0; }
+}
+
+/* ---------- lewa kolumna ---------- */
+.h3-lewa {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 24px 0 0;
+  max-width: 520px;
+}
+.h3-tytul {
+  font-size: clamp(64px, 8.6vw, 148px);
+  line-height: .86;
+  letter-spacing: -.045em;
+  font-weight: 800;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+.h3-tytul span {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--text);
+}
+.h3-opis { margin: 0; max-width: 400px; color: rgba(247, 238, 252, .78); font-size: 17px; line-height: 1.6; }
+.h3-ip {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px;
+  padding: 6px 6px 6px 22px;
+  border: 0;
+  border-radius: 100px;
+  background: rgba(0, 0, 0, .45);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .3s, transform .3s;
+}
+.h3-ip:hover { background: rgba(0, 0, 0, .65); transform: translateY(-3px); }
+.h3-ip span { display: flex; flex-direction: column; line-height: 1.2; }
+.h3-ip small { color: rgba(247, 238, 252, .6); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.h3-ip b { font-size: 18px; }
+.h3-ip i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--h3-akcent);
+  color: #110920;
+  transition: background 1.2s;
+}
+.h3-bedrock { margin: -8px 0 0; font-size: 14px; color: rgba(247, 238, 252, .65); }
+.h3-odznaka { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.h3-odznaka-ikona {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+.h3-odznaka small { display: block; font-size: 11px; letter-spacing: .1em; color: rgba(247, 238, 252, .6); }
+.h3-odznaka b { font-size: 14px; }
+
+/* ---------- prawa kolumna ---------- */
+.h3-prawa {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+  text-align: right;
+  padding-top: 70px;
+}
+.h3-karty { display: flex; gap: 12px; }
+.h3-karta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 108px;
+  min-height: 44px;
+  padding: 64px 10px 14px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background .3s, border-color .3s, transform .4s cubic-bezier(.175, .885, .32, 1.275);
+}
+.h3-karta:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .4); }
+.h3-karta[aria-pressed="true"] { border-color: var(--h3-akcent); }
+.h3-karta:focus-visible { outline: 2px solid var(--h3-akcent); outline-offset: 3px; }
+.h3-karta b { font-size: 13px; }
+.h3-karta small { font-size: 11px; color: rgba(247, 238, 252, .6); }
+.h3-mini {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  translate: -50% 0;
+  perspective: 400px;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .5));
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.h3-mini .kino-blok { animation-duration: 14s; }
+.h3-karta:hover .h3-mini { transform: translateY(-14px) rotate(-10deg) scale(1.12); }
+.h3-strzalki { display: flex; gap: 10px; }
+.h3-strzalka {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background .3s;
+}
+.h3-strzalka:hover { background: rgba(255, 255, 255, .12); }
+.h3-tryb { margin-top: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.h3-bok { margin: 0; line-height: .88; letter-spacing: -.04em; font-weight: 800; transition: opacity .35s, transform .35s; }
+.h3-bok span { font-size: clamp(34px, 4vw, 64px); color: transparent; -webkit-text-stroke: 1.5px var(--text); }
+.h3-bok b { font-size: clamp(48px, 6vw, 104px); white-space: nowrap; }
+.h3-bok.zmiana { opacity: 0; transform: translateY(16px); }
+.h3-link { color: var(--h3-akcent); font-weight: 700; text-decoration: none; transition: color 1.2s; min-height: 44px; display: inline-flex; align-items: center; }
+.h3-link:hover { text-decoration: underline; }
+
+/* ---------- telefon / wąski ekran ---------- */
+@media (max-width: 1000px) {
+  .h3 { grid-template-columns: 1fr; padding-top: 24px; min-height: 0; }
+  .h3-srodek { position: relative; inset: auto; order: -1; padding-left: 0; height: 40vh; min-height: 260px; }
+  .h3-kostka { --r: min(30vh, 220px); }
+  .h3-lewa, .h3-prawa { max-width: none; align-items: center; text-align: center; padding-top: 0; }
+  .h3-tytul { font-size: clamp(56px, 16vw, 96px); text-align: center; }
+  .h3-opis { text-align: center; }
+  .h3-odznaka { margin-top: 8px; }
+  .h3-tryb { align-items: center; }
+  .h3-karty { justify-content: center; margin-top: 24px; }
+}
+@media (max-width: 420px) {
+  .h3-karta { width: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h3-kostka, .h3-srodek { animation: none; opacity: 1; }
+  .h3-czastki { display: none; }
+}
