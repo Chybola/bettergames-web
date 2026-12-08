@@ -1,0 +1,205 @@
+/* BetterGame.pl — warstwa "kino" (js/kino.js): mgławica, gwiazdy, wielki napis, bloki 3D, odsłanianie */
+
+.kino {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bg);
+}
+.kino > .wrap { position: relative; z-index: 2; }
+
+/* sekcje z własnym tłem (::before / ::after) - tło kina jest pod spodem, ich ozdobniki zostają */
+.kino::before, .kino::after { z-index: 1; }
+
+.kino-tlo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kino-mgla {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 46% at 22% 28%, rgba(155, 61, 255, .42), transparent 70%),
+    radial-gradient(34% 40% at 80% 22%, rgba(255, 47, 176, .30), transparent 70%),
+    radial-gradient(30% 36% at 66% 82%, rgba(51, 228, 242, .16), transparent 70%),
+    radial-gradient(60% 60% at 50% 110%, rgba(59, 15, 92, .9), transparent 70%);
+  filter: saturate(1.1);
+  animation: kino-mgla 26s ease-in-out infinite alternate;
+}
+/* reflektor za kursorem */
+.kino-tlo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--kx, 50%) var(--ky, 40%), rgba(193, 139, 255, .14), transparent 70%);
+}
+/* przejście w tło strony na dole sceny */
+.kino-tlo::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 28%;
+  z-index: 3;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+@keyframes kino-mgla {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, 2%, 0) scale(1.02); }
+}
+
+.kino-gwiazdy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* wielki napis w tle - sam kontur */
+.kino-slowo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-size: clamp(96px, 21vw, 380px);
+  line-height: .8;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(193, 139, 255, .26);
+  background: linear-gradient(180deg, rgba(193, 139, 255, .10), transparent 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+  will-change: transform;
+}
+
+/* ---------- bloki 3D ---------- */
+.kino-unos {
+  position: absolute;
+  z-index: 1;
+  perspective: 700px;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55));
+  will-change: transform;
+}
+.kino-unos > .kino-obrot { animation: kino-unos var(--czas, 8s) ease-in-out var(--opoz, 0s) infinite alternate; }
+@keyframes kino-unos {
+  from { translate: 0 -10px; }
+  to { translate: 0 14px; }
+}
+.kino-obrot { transform-style: preserve-3d; }
+.kino-blok {
+  --r: 64px;
+  position: relative;
+  width: var(--r);
+  height: var(--r);
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(35deg);
+  animation: kino-obrot var(--czas, 20s) linear infinite;
+  animation-direction: normal;
+}
+.kino-obrot[style*="--kier: -1"] .kino-blok { animation-direction: reverse; }
+@keyframes kino-obrot {
+  from { transform: rotateX(-24deg) rotateY(0deg); }
+  to { transform: rotateX(-24deg) rotateY(360deg); }
+}
+.kino-blok .s {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  backface-visibility: hidden;
+}
+.kino-blok .s::after { content: ""; position: absolute; inset: 0; }
+.kino-blok .przod { transform: translateZ(calc(var(--r) / 2)); }
+.kino-blok .tyl { transform: rotateY(180deg) translateZ(calc(var(--r) / 2)); }
+.kino-blok .prawo { transform: rotateY(90deg) translateZ(calc(var(--r) / 2)); }
+.kino-blok .lewo { transform: rotateY(-90deg) translateZ(calc(var(--r) / 2)); }
+.kino-blok .gora { transform: rotateX(90deg) translateZ(calc(var(--r) / 2)); }
+.kino-blok .dol { transform: rotateX(-90deg) translateZ(calc(var(--r) / 2)); }
+/* cieniowanie ścian jak w grze */
+.kino-blok .prawo::after, .kino-blok .lewo::after { background: rgba(0, 0, 0, .22); }
+.kino-blok .tyl::after { background: rgba(0, 0, 0, .3); }
+.kino-blok .dol::after { background: rgba(0, 0, 0, .45); }
+.kino-blok .gora::after { background: linear-gradient(135deg, rgba(255, 255, 255, .12), transparent); }
+
+/* ---------- wejście treści hero ---------- */
+.kino-gotowe .kino > .wrap > *,
+.kino-gotowe .kino .hero-copy > *,
+.kino-gotowe .kino .hero-art {
+  animation: kino-wejscie .9s cubic-bezier(.2, .7, .2, 1) both;
+}
+.kino-gotowe .kino > .wrap > :nth-child(2), .kino-gotowe .kino .hero-copy > :nth-child(2) { animation-delay: .08s; }
+.kino-gotowe .kino > .wrap > :nth-child(3), .kino-gotowe .kino .hero-copy > :nth-child(3) { animation-delay: .16s; }
+.kino-gotowe .kino > .wrap > :nth-child(4), .kino-gotowe .kino .hero-copy > :nth-child(4) { animation-delay: .24s; }
+.kino-gotowe .kino > .wrap > :nth-child(n+5), .kino-gotowe .kino .hero-copy > :nth-child(n+5) { animation-delay: .32s; }
+.kino-gotowe .kino .hero-art { animation-delay: .2s; animation-duration: 1.2s; }
+@keyframes kino-wejscie {
+  from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* nagłówek hero: gradient przesuwa się po literach */
+.kino h1 .td-pink, .kino h1 .e-green {
+  background-size: 200% 100%;
+  animation: kino-blask 6s ease-in-out infinite alternate;
+}
+@keyframes kino-blask { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* ---------- odsłanianie przy przewijaniu ---------- */
+.kino-ukryj {
+  opacity: 0;
+  transform: translateY(34px) scale(.985);
+  transition: opacity .8s cubic-bezier(.2, .7, .2, 1) var(--kino-opoz, 0ms), transform .8s cubic-bezier(.2, .7, .2, 1) var(--kino-opoz, 0ms);
+}
+.kino-ukryj.kino-widac { opacity: 1; transform: none; }
+
+/* pochylanie kart + odblask pod kursorem */
+.kino-pochyl {
+  transition: transform .12s ease-out !important;
+  position: relative;
+}
+.kino-pochyl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(300px circle at var(--px) var(--py), rgba(255, 255, 255, .07), transparent 60%);
+}
+
+/* ---------- nawigacja: szkło ---------- */
+.nav {
+  background: rgba(17, 9, 32, .62) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* przyciski: połysk przy najechaniu */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .7s ease;
+  pointer-events: none;
+}
+.btn:hover::after { transform: translateX(120%); }
+
+@media (max-width: 720px) {
+  .kino-slowo { -webkit-text-stroke-width: 1px; top: 30%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kino-mgla, .kino-blok, .kino-unos > .kino-obrot, .kino h1 .td-pink, .kino h1 .e-green { animation: none !important; }
+  .kino-gotowe .kino > .wrap > *, .kino-gotowe .kino .hero-copy > *, .kino-gotowe .kino .hero-art { animation: none !important; }
+  .btn::after { display: none; }
+}

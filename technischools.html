@@ -18,7 +18,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=bf6">
   <link rel="stylesheet" href="css/strona-glowna.css">
-  <link rel="stylesheet" href="css/technischools.css?v=6">
+  <link rel="stylesheet" href="css/technischools.css?v=7">
+  <link rel="stylesheet" href="css/kino.css?v=1">
 </head>
 <body>
 
@@ -47,7 +48,7 @@
   </header>
 
   <main>
-    <section class="t-hero">
+    <section class="t-hero" data-kino="PVP" data-kino-bloki="tnt,obsydian,diament,zloto,ametyst,kamien,sakura,tnt">
       <div class="wrap">
         <p class="kicker">BetterGame × Technischools</p>
         <h1 class="td" data-t-nazwa>Turniej PvP<br><span class="td-pink">Technischools.</span></h1>
@@ -82,6 +83,26 @@
           <p>Wszystkie rundy obok siebie. Najedź na nick (na telefonie: dotknij), żeby zobaczyć drogę gracza przez grupy.</p>
         </div>
         <div class="t-drabinka" data-t-drabinka hidden></div>
+        <p class="t-podpowiedz" data-t-podpowiedz-mecz>Kliknij walkę, żeby zobaczyć jej statystyki: trafienia, obrażenia, celność, combo.</p>
+      </div>
+    </section>
+
+    <section id="rekordy" class="t-rekordy" data-t-rekordy-sekcja hidden>
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Hall of fame</p>
+            <h2>Rekordy turnieju</h2>
+          </div>
+          <p>Liczone na żywo ze wszystkich walk. Typerzy zbierają punkty, typując zwycięzców na serwerze: <code>/turniej typ &lt;nick&gt;</code> albo w menu pod gwiazdą.</p>
+        </div>
+        <div class="t-rek-uklad">
+          <div class="t-rek-siatka" data-t-rekordy></div>
+          <aside class="t-typerzy">
+            <h3>Typerzy</h3>
+            <ol data-t-typerzy><li class="t-pusto">Nikt jeszcze nie typował.</li></ol>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -250,6 +271,7 @@
       };
 
       function rysujGrupy(t) {
+        ostatniT = t;
         const sekcja = $("[data-t-zywo]");
         if (!t) { sekcja.hidden = true; return; }
         sekcja.hidden = false;
@@ -294,6 +316,9 @@
             const b = el("span", m.zwyciezca === m.b ? "w" : m.zwyciezca ? "l" : "", m.b);
             const ikona = m.status === "trwa" ? "⚔️" : m.status === "zlecony" ? "⏳" : m.status === "walkower" ? "🏳️" : m.zwyciezca ? "✔" : "·";
             li.append(el("i", null, ikona), a, el("em", null, wynikMeczu(m)), b);
+            if (m.st) li.append(el("small", "t-mecz-st", "staty"));
+            else if ((m.ta || m.tb) && !m.wa && !m.wb) li.append(el("small", "t-mecz-st", `typy ${m.ta || 0}:${m.tb || 0}`));
+            klikMecz(li, g.nr, m);
             lista.append(li);
           });
           karta.append(tabela, lista);
@@ -302,6 +327,180 @@
 
         rysujTeraz(t);
         rysujDrabinke(t);
+        rysujRekordy(t);
+        // otwarte okno walki odświeża się razem z wynikami (walka na żywo)
+        if (otwartyMecz && okno.open) {
+          const g = t.grupy.find((x) => x.nr === otwartyMecz.g);
+          const m = g && g.mecze.find((x) => x.a === otwartyMecz.a && x.b === otwartyMecz.b);
+          if (m) rysujMecz(g.nr, m);
+        }
+      }
+
+      // ---------- statystyki walki ----------
+      let ostatniT = null, otwartyMecz = null;
+      const KLUCZE = ["trafienia", "krytyki", "combo", "comboMax", "gapple", "mikstury", "perly", "totemy", "zamachy", "ciosy"];
+      function staty(st) {
+        if (!st) return null;
+        const c = st.split(",").map(Number);
+        if (c.length < 24 || c.some(Number.isNaN)) return null;
+        const o = {};
+        KLUCZE.forEach((k, i) => (o[k] = [c[2 * i], c[2 * i + 1]]));
+        o.obrazenia = [c[20], c[21]];
+        o.start = c[22];
+        o.ostatnio = c[23];
+        return o;
+      }
+      const celnosc = (o, s) => (o.zamachy[s] ? Math.min(100, Math.round((100 * o.ciosy[s]) / o.zamachy[s])) : null);
+      const serca = (v) => (v / 2).toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+      function wiersze(o) {
+        const ca = celnosc(o, 0), cb = celnosc(o, 1);
+        return [
+          ["Trafienia", o.trafienia[0], o.trafienia[1]],
+          ["Obrażenia ❤", o.obrazenia[0], o.obrazenia[1], serca],
+          ["Celność", ca ?? 0, cb ?? 0, (v, s) => ((s ? cb : ca) == null ? "–" : v + "%")],
+          ["Najdłuższe combo", o.comboMax[0], o.comboMax[1]],
+          ["Krytyki", o.krytyki[0], o.krytyki[1]],
+          ["Złote jabłka", o.gapple[0], o.gapple[1]],
+          ["Mikstury", o.mikstury[0], o.mikstury[1]],
+          ["Perły", o.perly[0], o.perly[1]],
+          ["Totemy", o.totemy[0], o.totemy[1]],
+        ];
+      }
+      const czasWalki = (o, trwa) => {
+        const s = Math.max(0, Math.round(((trwa ? Date.now() : o.ostatnio) - o.start) / 1000));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      };
+
+      function klikMecz(li, nr, m, zywy = true) {
+        li.classList.add("klik");
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        li.title = `Walka ${m.a} vs ${m.b}`;
+        li.addEventListener("click", () => { otwartyMecz = zywy ? { g: nr, a: m.a, b: m.b } : null; rysujMecz(nr, m); if (!okno.open) okno.showModal(); });
+        li.addEventListener("keydown", (e) => { if (e.key === "Enter") li.click(); });
+      }
+
+      function rysujMecz(nr, m) {
+        const tresc = $("[data-t-profil-tresc]");
+        const o = staty(m.st);
+        const trwa = m.status === "trwa";
+        const gora = el("div", "t-walka-gora");
+        const gracz = (nick, strona) => {
+          const d = el("button", "t-walka-gracz " + strona);
+          d.type = "button";
+          d.title = "Profil gracza " + nick;
+          d.append(Object.assign(el("img"), { src: glowa(nick, 64), alt: "", width: 56, height: 56 }), el("b", null, nick));
+          d.addEventListener("click", () => pokazProfil(nick));
+          return d;
+        };
+        const srodek = el("div", "t-walka-wynik");
+        srodek.append(el("b", "mono", m.wa || m.wb ? `${m.wa} : ${m.wb}` : "vs"),
+          el("small", trwa ? "na-zywo" : null, trwa ? "● na żywo" : m.status === "koniec" ? (o ? "czas " + czasWalki(o, false) : "zakończona")
+            : m.status === "walkower" ? "walkower" : m.status === "zlecony" ? "zaraz start" : "czeka"));
+        gora.append(gracz(m.a, "a"), srodek, gracz(m.b, "b"));
+        const czesci = [el("p", "t-walka-grupa mono", `GRUPA ${nr}`), gora];
+
+        if (!m.wa && !m.wb && (m.status === "czeka" || m.status === "zlecony")) {
+          const ta = m.ta || 0, tb = m.tb || 0;
+          const typy = el("div", "t-walka-typy");
+          const pasek = el("div", "t-walka-pasek");
+          const pa = el("span", "a"), pb = el("span", "b");
+          pa.style.flexGrow = ta || (tb ? 0 : 1); pb.style.flexGrow = tb || (ta ? 0 : 1);
+          pasek.append(pa, pb);
+          typy.append(el("h4", null, "Typy widzów"), el("p", "mono", `${ta} : ${tb}`), pasek,
+            el("p", "t-walka-info", `Typujesz na serwerze: /turniej typ ${m.a} albo /turniej typ ${m.b} – trafiony typ = +1 pkt w rankingu typerów.`));
+          czesci.push(typy);
+        } else if (!o) {
+          czesci.push(el("p", "t-walka-info", m.status === "walkower" ? "Walkower – walki nie było." : "Ta walka nie ma statystyk (rozegrana przed ich wprowadzeniem)."));
+        } else {
+          const lista = el("div", "t-walka-staty");
+          for (const [nazwa, va, vb, fmt] of wiersze(o)) {
+            const f = fmt || ((v) => String(v));
+            const w = el("div", "t-walka-wiersz");
+            const suma = va + vb || 1;
+            const ba = el("i", "a"), bb = el("i", "b");
+            ba.style.width = (va / suma) * 100 + "%";
+            bb.style.width = (vb / suma) * 100 + "%";
+            const pasy = el("div", "t-walka-pasy");
+            pasy.append(ba, bb);
+            w.append(el("b", "mono a" + (va > vb ? " lepszy" : ""), f(va, 0)), el("span", null, nazwa), el("b", "mono b" + (vb > va ? " lepszy" : ""), f(vb, 1)), pasy);
+            lista.append(w);
+          }
+          czesci.push(lista);
+          if (trwa) czesci.push(el("p", "t-walka-info", `Oglądaj na serwerze: /cam ${m.a} · czas walki ${czasWalki(o, true)}`));
+        }
+        tresc.replaceChildren(...czesci);
+      }
+
+      // ---------- rekordy i typerzy ----------
+      function rysujRekordy(t) {
+        const sekcja = $("[data-t-rekordy-sekcja]");
+        const rek = (t && t.rekordy) || [];
+        const typ = (t && t.typerzy) || [];
+        sekcja.hidden = !rek.length && !typ.length;
+        if (sekcja.hidden) return;
+        $("[data-t-rekordy]").replaceChildren(...rek.map((r, i) => {
+          const mvp = r.nazwa.startsWith("MVP");
+          const d = el("article", "t-rek" + (mvp ? " mvp" : ""));
+          d.append(el("small", null, mvp ? "👑 MVP turnieju" : r.nazwa.replace(" (min. 20 zamachów)", "")));
+          const kto = el("div", "t-rek-kto");
+          kto.append(Object.assign(el("img"), { src: glowa(r.nick, mvp ? 96 : 40), alt: "", width: mvp ? 72 : 32, height: mvp ? 72 : 32, loading: "lazy" }), el("b", null, r.nick));
+          d.append(kto, el("strong", "mono", r.wartosc), el("span", null, r.opis));
+          klikProfil(d, r.nick);
+          return d;
+        }));
+        const ol = $("[data-t-typerzy]");
+        if (!typ.length) ol.replaceChildren(el("li", "t-pusto", "Nikt jeszcze nie typował."));
+        else ol.replaceChildren(...typ.map((p) => {
+          const li = el("li");
+          li.append(Object.assign(el("img"), { src: glowa(p.nick, 32), alt: "", width: 24, height: 24, loading: "lazy" }), el("span", "t-gracz-nick", p.nick),
+            el("small", "mono", `${p.trafione}/${p.oddane}`), el("b", "mono", `${p.trafione} pkt`));
+          klikProfil(li, p.nick);
+          return li;
+        }));
+      }
+
+      // walki gracza w tym turnieju (historia rund + bieżąca runda), od najnowszej
+      function walkiTurnieju(nick) {
+        const t = ostatniT;
+        if (!t) return [];
+        const rundy = (t.historia || []).slice();
+        if (!rundy.some((r) => r.runda === t.runda)) rundy.push({ runda: t.runda, grupy: t.grupy });
+        const lista = [];
+        const n = nick.toLowerCase();
+        rundy.sort((a, b) => a.runda - b.runda).forEach((r) => r.grupy.forEach((g) => g.mecze.forEach((m) => {
+          if (m.status !== "koniec" && m.status !== "walkower") return;
+          const jestA = m.a.toLowerCase() === n;
+          if (!jestA && m.b.toLowerCase() !== n) return;
+          const s = jestA ? 0 : 1;
+          lista.push({ runda: r.runda, g: g.nr, m, s, rywal: jestA ? m.b : m.a, o: staty(m.st),
+            wynik: !m.zwyciezca ? "R" : m.zwyciezca.toLowerCase() === n ? "W" : "P", punkty: jestA ? `${m.wa}:${m.wb}` : `${m.wb}:${m.wa}` });
+        })));
+        return lista.reverse();
+      }
+
+      function turniejWProfilu(nick) {
+        const walki = walkiTurnieju(nick);
+        if (!walki.length) return [];
+        let traf = 0, obr = 0, zam = 0, ciosy = 0, combo = 0;
+        walki.forEach((w) => { if (!w.o) return; traf += w.o.trafienia[w.s]; obr += w.o.obrazenia[w.s]; zam += w.o.zamachy[w.s]; ciosy += w.o.ciosy[w.s]; combo = Math.max(combo, w.o.comboMax[w.s]); });
+        const kafle = el("div", "t-kafle");
+        kafle.append(kafel("gry", "Trafienia", liczba(traf)), kafel("p", "Obrażenia", serca(obr) + " ❤"),
+          kafel("w", "Celność", zam ? Math.min(100, Math.round((100 * ciosy) / zam)) + "%" : "–"), kafel("r", "Max combo", String(combo)));
+        const hist = el("ul", "t-profil-historia");
+        walki.forEach((w) => {
+          const li = el("li");
+          const ry = Object.assign(el("img"), { src: glowa(w.rywal, 16), alt: "", width: 16, height: 16, loading: "lazy" });
+          li.append(el("b", "znak " + w.wynik.toLowerCase(), w.wynik), el("span", null, "vs"), ry, el("strong", null, w.rywal), el("small", "mono", w.punkty));
+          if (w.o) {
+            const c = celnosc(w.o, w.s);
+            li.append(el("small", null, `${w.o.trafienia[w.s]} traf. · ${c == null ? "–" : c + "%"}`));
+          }
+          li.append(el("time", null, `runda ${w.runda}`));
+          if (w.m.st) klikMecz(li, w.g, w.m, false);
+          hist.append(li);
+        });
+        return [el("h4", null, "W tym turnieju"), kafle, hist];
       }
 
       // Wynik meczu do 2 wygranych (np. 1:0), a przed pierwszą rundą "vs"
@@ -407,6 +606,7 @@
       }
 
       async function pokazProfil(nick) {
+        otwartyMecz = null;
         const tresc = $("[data-t-profil-tresc]");
         tresc.replaceChildren(el("p", "t-profil-info", "Wczytuję profil…"));
         if (!okno.open) okno.showModal();
@@ -469,6 +669,7 @@
         }
 
         const czesci = [gora, wynik, pasek, kafle, dodatki];
+        czesci.push(...turniejWProfilu(o.nick));
 
         if (o.tryby.length) {
           czesci.push(el("h4", null, "Tryby"));
@@ -505,6 +706,7 @@
       }
 
       $("[data-t-profil-zamknij]").addEventListener("click", () => okno.close());
+      okno.addEventListener("close", () => { otwartyMecz = null; });
       okno.addEventListener("click", (e) => { if (e.target === okno) okno.close(); });
 
       let naZywo = false; // w trakcie turnieju odświeżamy co 5 s, poza nim co 15 s
@@ -612,5 +814,6 @@
       })();
     })();
   </script>
+  <script src="js/kino.js?v=1" defer></script>
 </body>
 </html>

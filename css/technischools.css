@@ -325,3 +325,89 @@
   .t-rlista li { gap: 8px; padding: 9px 6px; }
   .t-rlista small { display: none; }
 }
+
+/* ---------- walki: klik = statystyki ---------- */
+.t-mecze li.klik { cursor: pointer; border-radius: 6px; padding: 3px 6px; margin: 0 -6px; transition: background .15s; }
+.t-mecze li.klik:hover, .t-mecze li.klik:focus-visible { background: rgba(193, 139, 255, .12); outline: none; }
+.t-mecz-st { margin-left: auto; padding: 1px 7px; border-radius: 99px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--cyan); background: rgba(51, 228, 242, .1); }
+
+.t-walka-grupa { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; color: var(--dim); }
+.t-walka-gora { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.t-walka-gracz {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 12px 8px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(59, 15, 92, .3); color: var(--text); font: inherit; cursor: pointer; min-height: 44px;
+}
+.t-walka-gracz img { border-radius: 10px; image-rendering: pixelated; }
+.t-walka-gracz b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-walka-gracz.a { box-shadow: inset 0 -3px 0 #ff4d6d; }
+.t-walka-gracz.b { box-shadow: inset 0 -3px 0 #4d9dff; }
+.t-walka-gracz:hover { border-color: var(--line-2); }
+.t-walka-wynik { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.t-walka-wynik b { font-size: 34px; line-height: 1; }
+.t-walka-wynik small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.t-walka-wynik .na-zywo { color: #ff4d6d; animation: t-puls 1s ease-in-out infinite alternate; }
+.t-walka-staty { display: grid; gap: 10px; margin-top: 18px; }
+.t-walka-wiersz { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; row-gap: 4px; }
+.t-walka-wiersz > span { text-align: center; color: var(--muted); font-size: 13px; }
+.t-walka-wiersz > b { font-size: 17px; color: var(--dim); }
+.t-walka-wiersz > b.b { text-align: right; }
+.t-walka-wiersz > b.a.lepszy { color: #ff6d86; }
+.t-walka-wiersz > b.b.lepszy { color: #6fb2ff; }
+.t-walka-pasy { grid-column: 1 / -1; display: flex; height: 6px; gap: 2px; border-radius: 99px; overflow: hidden; background: var(--bg); }
+.t-walka-pasy i { display: block; transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+.t-walka-pasy .a { background: linear-gradient(90deg, #ff2f6d, #ff6d86); }
+.t-walka-pasy .b { background: linear-gradient(90deg, #6fb2ff, #2f7dff); margin-left: auto; }
+.t-walka-info { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.t-walka-typy { margin-top: 18px; text-align: center; }
+.t-walka-typy .mono { font-size: 28px; font-weight: 700; margin: 4px 0 8px; }
+.t-walka-pasek { display: flex; height: 10px; gap: 2px; border-radius: 99px; overflow: hidden; }
+.t-walka-pasek .a { background: #ff4d6d; flex-basis: 0; }
+.t-walka-pasek .b { background: #4d9dff; flex-basis: 0; }
+
+/* ---------- rekordy i typerzy ---------- */
+.t-rekordy { padding: 40px 0 60px; }
+.t-rek-uklad { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+.t-rek-siatka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.t-rek {
+  display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; cursor: pointer;
+  border: 1px solid var(--line); background: linear-gradient(160deg, rgba(59, 15, 92, .45), rgba(25, 15, 44, .6));
+}
+.t-rek > small { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.t-rek-kto { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.t-rek-kto img { border-radius: 7px; image-rendering: pixelated; flex: none; }
+.t-rek-kto b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-rek > strong { font-size: 24px; color: var(--cyan); line-height: 1.1; }
+.t-rek > span { color: var(--dim); font-size: 13px; }
+.t-rek.mvp {
+  grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 18px; padding: 22px 24px;
+  border-color: rgba(244, 192, 74, .55); background: radial-gradient(120% 140% at 0% 0%, rgba(244, 192, 74, .22), transparent 60%), linear-gradient(160deg, rgba(59, 15, 92, .6), rgba(25, 15, 44, .7));
+  box-shadow: 0 0 40px rgba(244, 192, 74, .14);
+}
+.t-rek.mvp > small { grid-column: 1 / -1; color: var(--gold); font-weight: 700; }
+.t-rek.mvp .t-rek-kto b { font-size: clamp(24px, 4vw, 40px); font-weight: 800; }
+.t-rek.mvp > strong { color: var(--gold); font-size: 30px; text-align: right; }
+.t-rek.mvp > span { grid-column: 3; text-align: right; }
+.t-typerzy { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(25, 15, 44, .6); }
+.t-typerzy h3 { font-size: 18px; margin: 0 0 10px; }
+.t-typerzy ol { margin: 0; padding: 0; list-style: none; counter-reset: typ; }
+.t-typerzy li { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 14px; border-radius: 6px; }
+.t-typerzy li:not(.t-pusto)::before { counter-increment: typ; content: counter(typ); min-width: 18px; font: 700 13px var(--f-mono); color: var(--dim); }
+.t-typerzy li:nth-child(1)::before { color: var(--gold); }
+.t-typerzy img { border-radius: 4px; image-rendering: pixelated; }
+.t-typerzy .t-gracz-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.t-typerzy small { color: var(--dim); font-size: 12px; }
+.t-typerzy b { color: var(--gold); font-size: 13px; }
+.t-typerzy li.klik:hover { background: rgba(244, 192, 74, .08); cursor: pointer; }
+.t-typerzy .t-pusto { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .t-rek-uklad { grid-template-columns: 1fr; }
+  .t-rek-siatka { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .t-rek-siatka { grid-template-columns: 1fr; }
+  .t-rek.mvp { grid-template-columns: 1fr; row-gap: 8px; }
+  .t-rek.mvp > strong, .t-rek.mvp > span { grid-column: 1; text-align: left; }
+  .t-walka-gracz img { width: 40px; height: 40px; }
+  .t-walka-wynik b { font-size: 26px; }
+}
