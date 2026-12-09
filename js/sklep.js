@@ -28,6 +28,9 @@ function poprawRangi(lista) {
 
 let koszyk = poprawRangi(wczytajKoszyk().filter((poz) => produkt(poz.id)));
 let krok = "lista";
+// Płatności na stronie wyłączone: zamiast formularza pokazujemy, że zakupy idą przez ticket na Discordzie
+const PLATNOSCI_WYLACZONE = true;
+const DISCORD = "https://discord.gg/CQPRgtxKVa";
 let wybranyTryb = tryb(location.hash.slice(1)) ? location.hash.slice(1) : TRYBY[0].id;
 let wybranaKategoria = "wszystko";
 
@@ -226,7 +229,7 @@ function ustawKrok(nowy) {
   document.querySelector("[data-tytul-koszyka]").textContent =
     nowy === "dane" ? "Twoje dane" : nowy === "info" ? "Zamówienie" : "Koszyk";
   document.querySelector("[data-wstecz]").hidden = nowy !== "dane";
-  document.querySelector("[data-dalej]").textContent = nowy === "dane" ? "Zamawiam i płacę" : "Przejdź dalej";
+  document.querySelector("[data-dalej]").textContent = PLATNOSCI_WYLACZONE ? "Kup przez ticket na Discordzie" : nowy === "dane" ? "Zamawiam i płacę" : "Przejdź dalej";
   document.getElementById("stopka-koszyka").hidden = nowy === "info";
 }
 
@@ -472,6 +475,10 @@ document.addEventListener("click", (e) => {
   else if (t.hasAttribute("data-otworz-koszyk")) otworz();
   else if (t.hasAttribute("data-zamknij-koszyk")) zamknij();
   else if (t.hasAttribute("data-wstecz")) ustawKrok("lista");
+  else if (t.hasAttribute("data-dalej") && PLATNOSCI_WYLACZONE) {
+    pokazInfo("Płatności są chwilowo niedostępne", "Zakupy realizujemy teraz przez ticket na naszym Discordzie. Otwórz ticket i napisz, co chcesz kupić oraz swój nick.");
+    window.open(DISCORD, "_blank", "noopener");
+  }
   else if (t.hasAttribute("data-dalej")) krok === "lista" ? ustawKrok("dane") : zloz();
   else if (t.dataset.tryb) ustawTryb(t.dataset.tryb);
   else if (t.dataset.kategoria) {
@@ -483,6 +490,7 @@ document.addEventListener("click", (e) => {
 
 formularz.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (PLATNOSCI_WYLACZONE) return;
   zloz();
 });
 
