@@ -15,19 +15,19 @@
   "rewrites": [
     {
       "source": "/api/turniej/stan",
-      "destination": "https://panel.bettergame.pl/turniej/api/stan"
+      "destination": "https://api-f0h70y.bettergame.pl/turniej/api/stan"
     },
     {
       "source": "/api/turniej/zapisz",
-      "destination": "https://panel.bettergame.pl/turniej/api/zapisz"
+      "destination": "https://api-f0h70y.bettergame.pl/turniej/api/zapisz"
     },
     {
       "source": "/api/turniej/profil",
-      "destination": "https://panel.bettergame.pl/turniej/api/profil"
+      "destination": "https://api-f0h70y.bettergame.pl/turniej/api/profil"
     },
     {
       "source": "/api/turniej/ranking",
-      "destination": "https://panel.bettergame.pl/turniej/api/ranking"
+      "destination": "https://api-f0h70y.bettergame.pl/turniej/api/ranking"
     },
     {
       "source": "/api/earth/ranking",
