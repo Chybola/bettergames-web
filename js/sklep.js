@@ -2,7 +2,7 @@
 
 // Adres backendu, który utworzy zamówienie i zwróci link do bramki płatności
 // (np. Tpay, Przelewy24, HotPay). Dopóki jest pusty, formularz pokaże komunikat.
-const ADRES_ZAMOWIEN = "https://panel.bettergame.pl/sklep/zamowienie.php";
+const ADRES_ZAMOWIEN = "https://api-f0h70y.bettergame.pl/sklep/zamowienie.php";
 
 const zl = (grosze) =>
   (grosze / 100).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";

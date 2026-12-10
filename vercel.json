@@ -31,15 +31,15 @@
     },
     {
       "source": "/api/earth/ranking",
-      "destination": "https://panel.bettergame.pl/sklep/earth/ranking.php"
+      "destination": "https://api-f0h70y.bettergame.pl/sklep/earth/ranking.php"
     },
     {
       "source": "/sklep/panel/",
-      "destination": "https://panel.bettergame.pl/sklep/panel/"
+      "destination": "https://api-f0h70y.bettergame.pl/sklep/panel/"
     },
     {
       "source": "/sklep/panel/:path+",
-      "destination": "https://panel.bettergame.pl/sklep/panel/:path+"
+      "destination": "https://api-f0h70y.bettergame.pl/sklep/panel/:path+"
     }
   ]
 }
