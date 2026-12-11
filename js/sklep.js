@@ -30,7 +30,7 @@ let koszyk = poprawRangi(wczytajKoszyk().filter((poz) => produkt(poz.id)));
 let krok = "lista";
 // Płatności na stronie wyłączone: zamiast formularza pokazujemy, że zakupy idą przez ticket na Discordzie
 const PLATNOSCI_WYLACZONE = true;
-const DISCORD = "https://discord.gg/CQPRgtxKVa";
+const DISCORD = "https://discord.gg/jv93Agxw4g";
 let wybranyTryb = tryb(location.hash.slice(1)) ? location.hash.slice(1) : TRYBY[0].id;
 let wybranaKategoria = "wszystko";
 
@@ -335,7 +335,7 @@ function pokazCzat(z) {
     </div>`);
   dymek(z.telefon
     ? "W tytule wpisz <b>dokładnie swój kod</b>. Gdy wpłata dotrze, administrator wpisze kod i zakup wpadnie sam - ranga od razu (nawet jeśli nie grasz), klucze przy wejściu na GenBlock."
-    : `Numer telefonu do BLIK poda administrator - napisz na <a href="https://discord.gg/CQPRgtxKVa" target="_blank" rel="noopener">Discordzie</a> (kanał #ticket) i podaj swój kod. Po wpłacie zakup wpadnie sam.`);
+    : `Numer telefonu do BLIK poda administrator - napisz na <a href="https://discord.gg/jv93Agxw4g" target="_blank" rel="noopener">Discordzie</a> (kanał #ticket) i podaj swój kod. Po wpłacie zakup wpadnie sam.`);
   const status = dymek(`<span class="kropki">Czekam na Twoją wpłatę</span>`, "status");
   ustawKrok("info");
   odpytuj(z, status);
